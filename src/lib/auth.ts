@@ -136,7 +136,7 @@ export const authOptions: NextAuthOptions = {
           // Gracefully continue if database connection is pending
         }
 
-        throw new Error("Invalid email or password. You can use any demo account below.");
+        throw new Error("Invalid email or password. Please check your credentials and try again.");
       },
     }),
   ],
