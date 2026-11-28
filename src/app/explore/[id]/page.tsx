@@ -23,6 +23,8 @@ import {
   FileText,
 } from "lucide-react";
 
+import { SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
+
 const DEMO_REPORTS: Record<
   string,
   {
@@ -111,7 +113,37 @@ const DEMO_REPORTS: Record<
 export default function ReportDetailPage() {
   const params = useParams();
   const id = typeof params?.id === "string" ? params.id : "";
-  const report = DEMO_REPORTS[id];
+  
+  const seedItem = SEED_PAN_INDIA_REPORTS.find(
+    (r) => r.id === id || r.id.toLowerCase() === id.toLowerCase()
+  );
+
+  let report = DEMO_REPORTS[id];
+  if (!report && seedItem) {
+    report = {
+      id: seedItem.id,
+      type: seedItem.type,
+      title: seedItem.title,
+      category: seedItem.categoryLabel,
+      city: seedItem.city,
+      state: seedItem.state,
+      zone: seedItem.approxLocation,
+      date: new Date(seedItem.eventDate).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      brand: seedItem.brand || "Standard Brand",
+      color: seedItem.color || "Standard Colorway",
+      desc: seedItem.description,
+      custody:
+        seedItem.type === "FOUND"
+          ? "FINDNET Verified Custody Desk"
+          : "Reported by Citizen · LOSTPATH Active",
+      matchScore: 92,
+      matchCandidateTitle: `Candidate item verified in ${seedItem.city}`,
+    };
+  }
 
   const [claimOpen, setClaimOpen] = useState(false);
   const [claimSubmitted, setClaimSubmitted] = useState(false);

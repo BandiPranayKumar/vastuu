@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
+import { searchRegistry } from "@/lib/registry";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
@@ -25,11 +28,8 @@ export async function POST(request: Request) {
       sensitiveLocation,
       eventDate,
       eventTime,
-      transitMode,
-      routeDetails,
-      secretQuestion,
-      secretAnswer,
-      custodyStatus,
+      latitude,
+      longitude,
     } = body;
 
     // Validate essential fields
@@ -77,6 +77,8 @@ export async function POST(request: Request) {
           district: district?.trim() || null,
           approxLocation: approxLocation.trim(),
           sensitiveLocation: sensitiveLocation?.trim() || null,
+          latitude: latitude ? parseFloat(latitude) : null,
+          longitude: longitude ? parseFloat(longitude) : null,
           eventDate: eventDate ? new Date(eventDate) : new Date(),
           eventTime: eventTime || null,
         },
@@ -111,57 +113,38 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get("type");
-    const category = searchParams.get("category");
-    const state = searchParams.get("state");
-    const q = searchParams.get("q");
+    const q = searchParams.get("q") || undefined;
+    const type = (searchParams.get("type") as "ALL" | "LOST" | "FOUND") || "ALL";
+    const category = searchParams.get("category") || "ALL";
+    const state = searchParams.get("state") || undefined;
+    const city = searchParams.get("city") || undefined;
+    const corridorId = searchParams.get("corridorId") || undefined;
+    const sortBy = (searchParams.get("sortBy") as "relevance" | "newest" | "nearest") || "relevance";
+    const limit = searchParams.get("limit") ? parseInt(searchParams.get("limit")!) : 50;
 
-    // Fetch reports with Zero-PII projection
-    try {
-      const whereClause: Record<string, unknown> = {
-        status: "ACTIVE",
-      };
+    const nearLat = searchParams.get("lat") ? parseFloat(searchParams.get("lat")!) : undefined;
+    const nearLon = searchParams.get("lng") ? parseFloat(searchParams.get("lng")!) : undefined;
+    const radiusKm = searchParams.get("radius") ? parseFloat(searchParams.get("radius")!) : undefined;
 
-      if (type && (type === "LOST" || type === "FOUND")) {
-        whereClause.type = type;
-      }
-      if (category && category !== "ALL") {
-        whereClause.category = category;
-      }
-      if (state) {
-        whereClause.state = state;
-      }
-
-      const dbReports = await prisma.report.findMany({
-        where: whereClause,
-        select: {
-          id: true,
-          type: true,
-          title: true,
-          category: true,
-          description: true,
-          brand: true,
-          color: true,
-          state: true,
-          city: true,
-          approxLocation: true, // Zero-PII: Only public approximate location
-          eventDate: true,
-          createdAt: true,
-        },
-        orderBy: { createdAt: "desc" },
-        take: 20,
-      });
-
-      if (dbReports && dbReports.length > 0) {
-        return NextResponse.json({ reports: dbReports });
-      }
-    } catch {
-      // Fallback
-    }
+    const result = await searchRegistry({
+      q,
+      type,
+      category,
+      state,
+      city,
+      corridorId,
+      nearLat,
+      nearLon,
+      radiusKm,
+      sortBy,
+      limit,
+    });
 
     return NextResponse.json({
-      reports: [],
-      message: "Pan-India registry query completed.",
+      success: true,
+      reports: result.reports,
+      totalCount: result.totalCount,
+      appliedFilters: result.appliedFilters,
     });
   } catch (error) {
     console.error("Fetch reports error:", error);
