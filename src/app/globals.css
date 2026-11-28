@@ -51,10 +51,56 @@
 
 /* Calm, restrained architectural hero backdrop */
 .hero-surface {
+  position: relative;
   background:
-    radial-gradient(ellipse 75% 50% at 50% -10%, rgba(79, 70, 229, 0.07) 0%, transparent 65%),
-    radial-gradient(ellipse 40% 35% at 80% 15%, rgba(249, 115, 22, 0.04) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 55% at 50% -12%, rgba(99, 102, 241, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, rgba(249, 115, 22, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 35% at 15% 25%, rgba(139, 92, 246, 0.06) 0%, transparent 60%),
     #ffffff;
+}
+
+/* Ambient glow inspired by modern tech aura */
+.ambient-glow {
+  position: relative;
+}
+.ambient-glow::before {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 900px;
+  height: 480px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(99, 102, 241, 0.14) 0%,
+    rgba(147, 51, 234, 0.09) 35%,
+    rgba(249, 115, 22, 0.04) 65%,
+    transparent 75%
+  );
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Neumorphic soft recessed search capsule (Moodboard Top-Right) */
+.search-capsule {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.04),
+    0 4px 6px -1px rgba(15, 23, 42, 0.02),
+    0 12px 28px -6px rgba(15, 23, 42, 0.07);
+  border-radius: 9999px;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.search-capsule:focus-within {
+  border-color: rgba(99, 102, 241, 0.65);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.02),
+    0 0 0 4px rgba(99, 102, 241, 0.12),
+    0 16px 36px -8px rgba(99, 102, 241, 0.2);
 }
 
 /* Search focus halo */

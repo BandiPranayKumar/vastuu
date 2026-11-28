@@ -91,20 +91,26 @@ export function Navbar() {
               })}
             </nav>
 
-            {/* Right Tactile Actions */}
+            {/* Right Tactile Actions - Clay Agency Capsule Style */}
             <div className="hidden md:flex items-center gap-2.5">
               <Link href="/reports/found">
-                <Button variant="outline" size="sm" className="gap-1.5">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 active:scale-95"
+                >
                   <Plus className="h-3.5 w-3.5 text-emerald-600" />
                   <span>Found Item</span>
-                </Button>
+                </button>
               </Link>
 
               <Link href="/reports/lost">
-                <Button variant="obsidian" size="sm" className="gap-1.5">
+                <button
+                  type="button"
+                  className="group inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-5 py-2 text-xs font-semibold tracking-wide text-white shadow-md shadow-slate-950/10 transition-all duration-150 hover:bg-black hover:scale-[1.03] active:scale-95"
+                >
                   <span>Report Lost</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </Button>
+                </button>
               </Link>
             </div>
 
