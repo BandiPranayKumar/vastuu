@@ -12,14 +12,9 @@ import {
   Mail,
   AlertCircle,
   ShieldCheck,
-  Building2,
-  User,
-  HandHeart,
-  Shield,
   Eye,
   EyeOff,
 } from "lucide-react";
-import { DEMO_ACCOUNTS } from "@/lib/auth";
 
 function LoginForm() {
   const router = useRouter();
@@ -58,12 +53,6 @@ function LoginForm() {
     }
   };
 
-  const handleQuickFill = (acc: (typeof DEMO_ACCOUNTS)[0]) => {
-    setEmail(acc.email);
-    setPassword(acc.password);
-    setError(null);
-  };
-
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8">
@@ -80,7 +69,7 @@ function LoginForm() {
           </p>
         </div>
 
-        {/* Login Card */}
+        {/* Clean Login Card */}
         <FadeIn>
           <div className="rounded-3xl border border-slate-200/90 bg-white p-7 sm:p-9 shadow-lg shadow-slate-200/50 space-y-6">
             {error && (
@@ -151,34 +140,8 @@ function LoginForm() {
               </button>
             </form>
 
-            {/* Quick 1-Click Role Switcher for instant testing */}
-            <div className="pt-4 border-t border-slate-100 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
-                <span>1-Click Demo Accounts</span>
-                <span className="text-[10px] text-indigo-600 lowercase font-normal">click to auto-fill</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => handleQuickFill(acc)}
-                    className="flex flex-col text-left p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 transition-colors"
-                  >
-                    <span className="font-bold text-slate-900 text-[11px] truncate">
-                      {acc.name.split(" ")[0]}
-                    </span>
-                    <span className="text-[10px] font-semibold text-indigo-600 truncate">
-                      {acc.role.replace("_", " ")}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Zero-PII Assurance */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
+            <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
               <span>Zero-PII Protection: Credentials encrypted with bcrypt &amp; JWT.</span>
             </div>
