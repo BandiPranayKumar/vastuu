@@ -1,0 +1,339 @@
+// VASTUU Complete Relational Database Schema
+// PostgreSQL with PostGIS and pgvector integration support
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = []
+}
+
+enum UserRole {
+  GUEST
+  USER
+  ORG_STAFF
+  ORG_ADMIN
+  MODERATOR
+  PLATFORM_ADMIN
+}
+
+enum ReportType {
+  LOST
+  FOUND
+}
+
+enum ReportStatus {
+  DRAFT
+  ACTIVE
+  POTENTIAL_MATCH
+  CLAIM_PENDING
+  RECOVERED
+  CLOSED
+  ARCHIVED
+}
+
+enum ClaimStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  EVIDENCE_REQUESTED
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum TransitMode {
+  FLIGHT
+  TRAIN
+  INTERCITY_BUS
+  METRO
+  HIGHWAY_ROAD
+  LOCAL_TRANSIT
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  passwordHash  String
+  name          String?
+  phone         String?
+  role          UserRole     @default(USER)
+  isVerified    Boolean      @default(false)
+  avatarUrl     String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  profile       UserProfile?
+  sessions      UserSession[]
+  reports       Report[]
+  claims        Claim[]
+  savedSearches SavedSearch[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  orgMemberships OrganizationMember[]
+  sentMessages   Message[]      @relation("SentMessages")
+
+  @@index([email])
+  @@index([role])
+}
+
+model UserProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alternateContact String?
+  state            String?
+  district         String?
+  city             String?
+  preferredLanguage String   @default("en")
+  notificationPref Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Report {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type            ReportType
+  status          ReportStatus @default(ACTIVE)
+
+  // Item details
+  title           String
+  category        String
+  description     String
+  brand           String?
+  color           String?
+  modelName       String?
+  serialNumberHash String?     // Secure hashed serial number for private match validation
+
+  // Geospatial & Time (Pan-India)
+  country         String       @default("India")
+  state           String
+  district        String?
+  city            String?
+  approxLocation  String       // Publicly viewable general vicinity
+  sensitiveLocation String?   // Kept private, revealed only during verified claim
+  latitude        Float?
+  longitude       Float?
+  eventDate       DateTime
+  eventTime       String?
+
+  // Organization context (if found in transit hub/mall/institution)
+  organizationId  String?
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+
+  images          ReportImage[]
+  claims          Claim[]
+  matchesAsLost   MatchCandidate[] @relation("LostReportMatches")
+  matchesAsFound  MatchCandidate[] @relation("FoundReportMatches")
+
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([type, status])
+  @@index([state, city])
+  @@index([category])
+  @@index([eventDate])
+  @@index([userId])
+}
+
+model ReportImage {
+  id         String   @id @default(cuid())
+  reportId   String
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  url        String
+  thumbnailUrl String?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([reportId])
+}
+
+model MatchCandidate {
+  id               String   @id @default(cuid())
+  lostReportId     String
+  lostReport       Report   @relation("LostReportMatches", fields: [lostReportId], references: [id], onDelete: Cascade)
+  foundReportId    String
+  foundReport      Report   @relation("FoundReportMatches", fields: [foundReportId], references: [id], onDelete: Cascade)
+  
+  overallScore     Float    // Composite ranking score (0.0 to 1.0)
+  textScore        Float?
+  imageScore       Float?
+  dateScore        Float?
+  geoScore         Float?
+  explanation      String   // Human-readable breakdown of match signals
+  
+  isViewedByOwner  Boolean  @default(false)
+  isUserDismissed  Boolean  @default(false)
+  isConfirmedMatch Boolean  @default(false)
+  
+  modelVersion     String   @default("bge-m3-openclip-v1")
+  createdAt        DateTime @default(now())
+
+  @@unique([lostReportId, foundReportId])
+  @@index([overallScore])
+}
+
+model Claim {
+  id              String      @id @default(cuid())
+  reportId        String
+  report          Report      @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  claimantId      String
+  claimant        User        @relation(fields: [claimantId], references: [id], onDelete: Cascade)
+  status          ClaimStatus @default(SUBMITTED)
+
+  answers         OwnershipAnswer[]
+  evidences       ClaimEvidence[]
+  conversation    Conversation?
+  recoveryRecord  RecoveryRecord?
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([reportId])
+  @@index([claimantId])
+  @@index([status])
+}
+
+model OwnershipAnswer {
+  id         String   @id @default(cuid())
+  claimId    String
+  claim      Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  question   String
+  answer     String   // Strictly access-controlled, never publicly exposed
+  createdAt  DateTime @default(now())
+}
+
+model ClaimEvidence {
+  id         String   @id @default(cuid())
+  claimId    String
+  claim      Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  fileUrl    String   // Stored in secure private S3 bucket with expiring signed URLs
+  fileType   String
+  description String?
+  createdAt  DateTime @default(now())
+}
+
+model Conversation {
+  id         String    @id @default(cuid())
+  claimId    String    @unique
+  claim      Claim     @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  messages   Message[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation("SentMessages", fields: [senderId], references: [id])
+  content        String
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
+
+model RecoveryRecord {
+  id             String    @id @default(cuid())
+  claimId        String    @unique
+  claim          Claim     @relation(fields: [claimId], references: [id])
+  handoverType   String    // In-person, Courier, Organization desk
+  handoverDate   DateTime  @default(now())
+  verificationNotes String?
+  confirmedByUserId String
+  createdAt      DateTime  @default(now())
+}
+
+model Organization {
+  id          String    @id @default(cuid())
+  name        String
+  type        String    // Airport, Railway, Metro, University, Hotel, Mall
+  state       String
+  city        String
+  isVerified  Boolean   @default(false)
+  contactEmail String
+  phone       String?
+  website     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  members     OrganizationMember[]
+  reports     Report[]
+}
+
+model OrganizationMember {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String       // ADMIN, STAFF
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, userId])
+}
+
+model SavedSearch {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query       String
+  filters     Json?
+  alertEmail  Boolean  @default(true)
+  alertInApp  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   // MATCH_FOUND, CLAIM_STATUS, MESSAGE_RECEIVED, SYSTEM
+  linkUrl   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   // REPORT_CREATED, CLAIM_SUBMITTED, EVIDENCE_VIEWED, RECOVERY_RECORDED
+  resource   String
+  resourceId String?
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}
