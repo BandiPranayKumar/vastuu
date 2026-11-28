@@ -1,17 +1,17 @@
 import React from "react";
 import Link from "next/link";
 import { Logo } from "@/components/common/logo";
-import { ShieldCheck, MapPin, Globe, Heart } from "lucide-react";
+import { ShieldCheck, Globe, Heart, PhoneCall } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand & Purpose */}
           <div className="lg:col-span-2 space-y-4">
             <div className="text-white">
-              <Logo showTagline={false} />
+              <Logo size="sm" />
             </div>
             <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
               VASTUU is a Pan-India AI-powered lost and found discovery and recovery network.
@@ -25,10 +25,10 @@ export function Footer() {
 
           {/* Core Modules */}
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Platform
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+              Platform & Discovery
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2.5 text-xs">
               <li>
                 <Link href="/explore" className="hover:text-white transition-colors">
                   All-India Search
@@ -41,7 +41,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/how-it-works" className="hover:text-white transition-colors">
-                  LOSTPATH Corridors
+                  LOSTPATH Transit Corridors
                 </Link>
               </li>
               <li>
@@ -54,13 +54,13 @@ export function Footer() {
 
           {/* Trust & Safety */}
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Trust & Safety
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2.5 text-xs">
               <li>
                 <Link href="/safety" className="hover:text-white transition-colors">
-                  Verification Process
+                  Verification Standards
                 </Link>
               </li>
               <li>
@@ -70,7 +70,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-white transition-colors">
-                  Privacy Policy
+                  Privacy Policy (Zero-PII)
                 </Link>
               </li>
               <li>
@@ -81,19 +81,22 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Regional Reach */}
+          {/* Contact & Reach */}
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Geographic Scope
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+              Connect
             </h4>
-            <p className="mt-4 text-xs text-slate-400 leading-relaxed">
-              Serving airports, metro systems, railway transit, bus terminals, educational campuses,
-              and public spaces across India.
-            </p>
-            <div className="mt-3 flex items-center gap-1.5 text-xs text-indigo-400 font-medium">
-              <Globe className="h-3.5 w-3.5" />
-              <span>All 28 States & 8 Union Territories</span>
-            </div>
+            <ul className="mt-4 space-y-2.5 text-xs">
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors flex items-center gap-1.5">
+                  <PhoneCall className="h-3 w-3 text-indigo-400" />
+                  <span>Support & Partnerships</span>
+                </Link>
+              </li>
+              <li className="text-slate-400 text-[11px] leading-relaxed pt-1">
+                Serving all 28 Indian States & 8 Union Territories across airports, railways, and metro hubs.
+              </li>
+            </ul>
           </div>
         </div>
 
