@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Logo } from "@/components/common/logo";
-import { FadeIn } from "@/components/common/motion-primitives";
+import { FadeIn, EASE_PREMIUM } from "@/components/common/motion-primitives";
 import {
   ArrowRight,
   Lock,
@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Eye,
   EyeOff,
+  Sparkles,
 } from "lucide-react";
 
 function LoginForm() {
@@ -54,28 +55,35 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8">
+    <div className="relative min-h-[90vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 hero-surface ambient-glow overflow-hidden">
+      {/* Decorative ambient blurred orbs */}
+      <div className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl" />
+
+      <div className="relative z-10 w-full max-w-md space-y-8">
         {/* Brand Lockup */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
             <Logo variant="stacked" size="md" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
-            Sign in to VASTUU
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-xs mx-auto">
-            Access your Pan-India reports, ownership claims, and AI match alerts.
-          </p>
+
+          <div className="pt-2">
+            <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+              Sign in to VASTUU
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-500 max-w-xs mx-auto leading-relaxed">
+              Access your Pan-India reports, ownership claims, and AI match alerts across 28 states &amp; 8 UTs.
+            </p>
+          </div>
         </div>
 
-        {/* Clean Login Card */}
+        {/* Clean Glassmorphic Login Card */}
         <FadeIn>
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-7 sm:p-9 shadow-lg shadow-slate-200/50 space-y-6">
+          <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-8 sm:p-10 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.08)] space-y-6">
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 flex items-start gap-2.5 text-xs text-rose-700">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 flex items-start gap-3 text-xs text-rose-700">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
-                <span>{error}</span>
+                <span className="leading-relaxed">{error}</span>
               </div>
             )}
 
@@ -92,7 +100,7 @@ function LoginForm() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@vastuu.in"
-                    className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition-all"
+                    className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                   />
                 </div>
               </div>
@@ -104,7 +112,7 @@ function LoginForm() {
                   </label>
                   <Link
                     href="/auth/forgot-password"
-                    className="text-[11px] font-medium text-indigo-600 hover:text-indigo-800"
+                    className="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
                   >
                     Forgot password?
                   </Link>
@@ -117,12 +125,12 @@ function LoginForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition-all"
+                    className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 text-slate-400 hover:text-slate-600"
+                    className="absolute right-3 text-slate-400 hover:text-slate-600 transition-colors"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -140,7 +148,7 @@ function LoginForm() {
               </button>
             </form>
 
-            {/* Zero-PII Assurance */}
+            {/* Zero-PII Assurance Badge */}
             <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
               <span>Zero-PII Protection: Credentials encrypted with bcrypt &amp; JWT.</span>
@@ -153,7 +161,7 @@ function LoginForm() {
           Don&apos;t have an account yet?{" "}
           <Link
             href="/auth/register"
-            className="font-bold text-indigo-600 hover:text-indigo-800"
+            className="font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
           >
             Create an account
           </Link>

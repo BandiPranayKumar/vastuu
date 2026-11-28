@@ -76,7 +76,7 @@ export default function RegisterPage() {
         setSuccess(true);
         setTimeout(() => {
           router.push("/auth/login?registered=true");
-        }, 2000);
+        }, 1800);
       }
     } catch {
       setError("An unexpected network error occurred. Please try again.");
@@ -85,37 +85,43 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[90vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-lg space-y-8">
+    <div className="relative min-h-[92vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 hero-surface ambient-glow overflow-hidden">
+      {/* Ambient background lighting */}
+      <div className="pointer-events-none absolute -top-28 left-1/3 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 right-1/3 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" />
+
+      <div className="relative z-10 w-full max-w-lg space-y-8">
         {/* Brand Lockup */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
             <Logo variant="stacked" size="md" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
-            Create your VASTUU account
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
-            Join India&apos;s unified discovery and recovery network across 28 states &amp; 8 UTs.
-          </p>
+          <div className="pt-2">
+            <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950">
+              Create your VASTUU account
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
+              Join India&apos;s unified discovery and recovery network across 28 states &amp; 8 UTs.
+            </p>
+          </div>
         </div>
 
-        {/* Registration Card */}
+        {/* Clean Glassmorphic Card */}
         <FadeIn>
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-7 sm:p-9 shadow-lg shadow-slate-200/50 space-y-6">
+          <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-8 sm:p-10 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.08)] space-y-6">
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 flex items-start gap-2.5 text-xs text-rose-700">
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 flex items-start gap-3 text-xs text-rose-700">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
-                <span>{error}</span>
+                <span className="leading-relaxed">{error}</span>
               </div>
             )}
 
             {success ? (
-              <div className="py-8 text-center space-y-3">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                  <CheckCircle2 className="h-7 w-7" />
+              <div className="py-10 text-center space-y-3">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 shadow-sm border border-emerald-100">
+                  <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-950">
+                <h3 className="text-xl font-bold text-slate-950">
                   Account Created Successfully!
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -166,7 +172,7 @@ export default function RegisterPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Aarav Sharma"
-                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all"
+                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                       />
                     </div>
                   </div>
@@ -183,7 +189,7 @@ export default function RegisterPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@vastuu.in"
-                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all"
+                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                       />
                     </div>
                   </div>
@@ -203,7 +209,7 @@ export default function RegisterPage() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="At least 6 characters"
-                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all"
+                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                       />
                     </div>
                   </div>
@@ -219,7 +225,7 @@ export default function RegisterPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all"
+                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                       />
                     </div>
                   </div>
@@ -234,7 +240,7 @@ export default function RegisterPage() {
                     <select
                       value={state}
                       onChange={(e) => setState(e.target.value)}
-                      className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer"
+                      className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 cursor-pointer"
                     >
                       <option value="">Select State</option>
                       {INDIAN_STATES.map((s) => (
@@ -256,7 +262,7 @@ export default function RegisterPage() {
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="e.g. Hyderabad"
-                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all"
+                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                       />
                     </div>
                   </div>
@@ -295,7 +301,7 @@ export default function RegisterPage() {
           Already have an account?{" "}
           <Link
             href="/auth/login"
-            className="font-bold text-indigo-600 hover:text-indigo-800"
+            className="font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
           >
             Sign in
           </Link>
