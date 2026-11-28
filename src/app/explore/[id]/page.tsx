@@ -1,52 +1,378 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/common/motion-primitives";
-import { ArrowLeft, Database } from "lucide-react";
+import {
+  ArrowLeft,
+  MapPin,
+  Clock,
+  ShieldCheck,
+  Sparkles,
+  CheckCircle2,
+  Lock,
+  Smartphone,
+  Watch,
+  Luggage,
+  Building2,
+  Share2,
+  AlertCircle,
+  FileText,
+} from "lucide-react";
+
+const DEMO_REPORTS: Record<
+  string,
+  {
+    id: string;
+    type: "LOST" | "FOUND";
+    title: string;
+    category: string;
+    city: string;
+    state: string;
+    zone: string;
+    date: string;
+    brand: string;
+    color: string;
+    desc: string;
+    custody: string;
+    matchScore: number;
+    matchCandidateTitle: string;
+  }
+> = {
+  "item-1": {
+    id: "item-1",
+    type: "LOST",
+    title: "Black Dell XPS 15 Laptop",
+    category: "Electronics",
+    city: "Hyderabad",
+    state: "Telangana",
+    zone: "Begumpet Airport Metro Corridor",
+    date: "Reported Today, 11:20 AM",
+    brand: "Dell",
+    color: "Space Black / Carbon Fiber",
+    desc: "15-inch Dell XPS laptop in a dark grey neoprene sleeve. Contains a standard 130W USB-C charger and wireless mouse in side pocket.",
+    custody: "Reported by Owner · Actively Scanning Network",
+    matchScore: 89,
+    matchCandidateTitle: "Found Dell Laptop Sleeve at Begumpet Metro Desk",
+  },
+  "item-2": {
+    id: "item-2",
+    type: "FOUND",
+    title: "Space Grey iPhone 15 Pro",
+    category: "Electronics",
+    city: "Delhi",
+    state: "Delhi NCR",
+    zone: "IGI Airport Terminal 3 (Gate 28 Charging Counter)",
+    date: "Reported Today, 08:45 AM",
+    brand: "Apple",
+    color: "Space Grey / Titanium",
+    desc: "Handed over by cleaning crew at Terminal 3. Clear protective case with an airline transit ticket stub tucked in back.",
+    custody: "FINDNET Institutional Custody · IGI Central Lost & Found",
+    matchScore: 96,
+    matchCandidateTitle: "Lost iPhone 15 Pro on AI-102 Flight (Delhi-Mumbai)",
+  },
+  "item-3": {
+    id: "item-3",
+    type: "LOST",
+    title: "Titan Octane Chronograph",
+    category: "Accessories",
+    city: "Bengaluru",
+    state: "Karnataka",
+    zone: "KSR Bengaluru Railway Station Platform 1 Waiting Hall",
+    date: "Reported Yesterday, 06:15 PM",
+    brand: "Titan",
+    color: "Silver Bracelet / Navy Dial",
+    desc: "Stainless steel analog chronograph. Three sub-dials with date window at 4 o'clock. Small scratch on tachymeter bezel near 2 o'clock marker.",
+    custody: "Reported by Traveler · Corridor Scanning Active",
+    matchScore: 92,
+    matchCandidateTitle: "Found Wristwatch at KSR Bengaluru Security Desk",
+  },
+  "item-4": {
+    id: "item-4",
+    type: "FOUND",
+    title: "Wildcraft 45L Trekking Backpack",
+    category: "Bags & Luggage",
+    city: "Mumbai",
+    state: "Maharashtra",
+    zone: "CSMT Central Station Main Concourse Desk",
+    date: "Reported Yesterday, 03:30 PM",
+    brand: "Wildcraft",
+    color: "Forest Green & Charcoal",
+    desc: "45-litre multi-compartment travel rucksack. Includes attached waterproof neon rain cover and empty steel thermos in exterior mesh pocket.",
+    custody: "FINDNET Central Custody · CSMT Station Master Office",
+    matchScore: 94,
+    matchCandidateTitle: "Lost Rucksack on Deccan Queen Express (Pune-Mumbai)",
+  },
+};
 
 export default function ReportDetailPage() {
   const params = useParams();
   const id = typeof params?.id === "string" ? params.id : "";
+  const report = DEMO_REPORTS[id];
 
-  return (
-    <div className="min-h-[75vh] bg-slate-50/50 py-14 sm:py-20">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
-        <Link
-          href="/explore"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Search</span>
-        </Link>
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [claimSubmitted, setClaimSubmitted] = useState(false);
 
-        <FadeIn>
-          <div className="rounded-3xl border border-slate-200 bg-white p-10 sm:p-14 text-center space-y-5 shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-              <Database className="h-7 w-7" />
-            </div>
+  if (!report) {
+    return (
+      <div className="min-h-[75vh] bg-slate-50/50 py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Pan-India Discovery</span>
+          </Link>
 
-            <div className="space-y-2 max-w-md mx-auto">
+          <FadeIn>
+            <div className="rounded-3xl border border-slate-200 bg-white p-10 sm:p-14 text-center space-y-5 shadow-sm">
               <Badge variant="outline">Record ID: {id || "N/A"}</Badge>
               <h1 className="text-2xl font-bold text-slate-950 pt-1">
-                Report Details Unavailable
+                Report Not Found
               </h1>
-              <p className="text-sm text-slate-500 leading-relaxed">
-                This report does not exist in the database yet. Live database-backed report pages
-                will be activated in Phases 4 and 5.
+              <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto">
+                This record may have been reunited or does not exist in the active public registry.
+              </p>
+              <div className="pt-2">
+                <Link href="/explore">
+                  <Button variant="obsidian">Return to Discovery Feed</Button>
+                </Link>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-8">
+        {/* Navigation Breadcrumb */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Discovery Feed</span>
+          </Link>
+
+          <span className="text-xs font-mono text-slate-400">
+            REF #{report.id.toUpperCase()} · Pan-India Index
+          </span>
+        </div>
+
+        {/* Main Inspection Card */}
+        <FadeIn>
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-sm space-y-8">
+            {/* Header Lockup */}
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-slate-100">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase ${
+                      report.type === "LOST"
+                        ? "bg-rose-50 text-rose-700 border border-rose-200/60"
+                        : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                    }`}
+                  >
+                    {report.type} ITEM
+                  </span>
+                  <Badge variant="outline">{report.category}</Badge>
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">
+                  {report.title}
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
+                  <span className="flex items-center gap-1 font-medium text-slate-700">
+                    <MapPin className="h-3.5 w-3.5 text-indigo-500" />
+                    {report.city}, {report.state}
+                  </span>
+                  <span>·</span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5 text-slate-400" />
+                    {report.date}
+                  </span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setClaimOpen(true)}
+                  className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 text-xs shadow-md shadow-indigo-600/20 transition-all hover:scale-105 active:scale-95"
+                >
+                  {report.type === "FOUND" ? "Claim This Belonging" : "I Found This Item"}
+                </button>
+              </div>
+            </div>
+
+            {/* Grid of Key Details */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+                  Brand / Manufacturer
+                </span>
+                <span className="text-sm font-bold text-slate-900">{report.brand}</span>
+              </div>
+
+              <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+                  Color & Finish
+                </span>
+                <span className="text-sm font-bold text-slate-900">{report.color}</span>
+              </div>
+
+              <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">
+                  Custody Status
+                </span>
+                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  Verified Safe
+                </span>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Detailed Description
+              </h3>
+              <p className="text-sm text-slate-700 leading-relaxed bg-slate-50/60 p-4 rounded-2xl border border-slate-200/60">
+                {report.desc}
               </p>
             </div>
 
-            <div className="pt-2">
-              <Link href="/explore">
-                <Button variant="obsidian">Return to Search</Button>
-              </Link>
+            {/* Approximate Zone Notice (Zero-PII) */}
+            <div className="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 flex items-start gap-3 text-xs text-indigo-900">
+              <MapPin className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
+              <div>
+                <strong className="font-semibold">Approximate Zone:</strong> {report.zone}
+                <p className="text-[11px] text-indigo-700/80 mt-0.5">
+                  In compliance with VASTUU&apos;s Zero-PII Policy, exact sensitive coordinates are never revealed publicly. Coordinates are released exclusively upon verified handover authorization.
+                </p>
+              </div>
+            </div>
+
+            {/* AI Explainable Match Preview */}
+            <div className="rounded-2xl border border-slate-800 bg-[#0A0E1A] text-white p-5 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-indigo-300 flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                  AI Matching Candidate Detected
+                </span>
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  {report.matchScore}% Match Score
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-300">
+                {report.matchCandidateTitle}
+              </p>
+
+              <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Signal: BGE-M3 Semantic + OpenCLIP Visual Similarity</span>
+                <span className="text-indigo-400 font-mono">LOSTPATH Corridor</span>
+              </div>
             </div>
           </div>
         </FadeIn>
+
+        {/* Double-Blind Claim Modal / Dialog */}
+        {claimOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div className="w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-indigo-600" />
+                  <h3 className="text-base font-bold text-slate-950">
+                    Double-Blind Verification Claim
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setClaimOpen(false)}
+                  className="text-slate-400 hover:text-slate-900 text-sm font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {!claimSubmitted ? (
+                <div className="space-y-4 text-xs text-slate-600">
+                  <p>
+                    To claim <strong>{report.title}</strong>, please provide at least one private identifying detail that only the genuine owner would know (e.g., serial number, distinctive lock code, wallpaper, internal item contents):
+                  </p>
+
+                  <div className="space-y-1.5">
+                    <label className="font-bold text-slate-800 block">
+                      Private Identifying Proof / Content Description:
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="e.g. Serial number ends in 4921, sticker on bottom left, or lock combination..."
+                      className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    />
+                  </div>
+
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500">
+                    🔒 <strong>Zero-PII Protection:</strong> Your claim details are encrypted and reviewed privately by the verified FINDNET custody officer. Phone numbers and home addresses are never shared.
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setClaimOpen(false)}
+                      className="rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setClaimSubmitted(true)}
+                      className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 font-semibold shadow-sm"
+                    >
+                      Submit Verification Claim
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="py-6 text-center space-y-3">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <h4 className="text-base font-bold text-slate-950">
+                    Verification Claim Dispatched
+                  </h4>
+                  <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                    Your claim has been logged under audit ID <strong>#CLM-{Math.floor(100000 + Math.random() * 900000)}</strong>. The verified FINDNET custody desk will cross-examine your provided proofs against the item.
+                  </p>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setClaimSubmitted(false);
+                        setClaimOpen(false);
+                      }}
+                      className="rounded-full bg-slate-950 text-white px-6 py-2 text-xs font-semibold"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
