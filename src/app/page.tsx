@@ -162,294 +162,165 @@ export default function HomePage() {
   return (
     <div className="bg-white overflow-x-hidden">
       {/* =====================================================================
-          02 · HERO SECTION — 60% SaaS + Visual Node Canvas
+          02 · HERO SECTION — Centered, Clean, Spacious & High-Craft
           ===================================================================== */}
-      <section className="relative hero-surface ambient-glow pt-16 pb-20 sm:pt-24 sm:pb-28 border-b border-slate-100 overflow-hidden">
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Headline, Search, Dual CTAs */}
-            <div className="lg:col-span-7 text-left space-y-6">
-              {/* Coverage Indicator */}
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE_PREMIUM }}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-sm"
+      <section className="relative hero-surface ambient-glow pt-20 pb-24 sm:pt-28 sm:pb-32 border-b border-slate-100 overflow-hidden">
+        <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          {/* Coverage Indicator */}
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-sm"
+          >
+            <span className="pulse-ring h-2 w-2 rounded-full bg-emerald-500 inline-block" />
+            <span>Pan-India Network · 28 States & 8 Union Territories</span>
+          </motion.div>
+
+          {/* Editorial Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.06, ease: EASE_PREMIUM }}
+            className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.035em] text-slate-950 leading-[1.08]"
+          >
+            Lost something?
+            <br />
+            <span className="text-accent-indigo">Let&apos;s help you find it.</span>
+          </motion.h1>
+
+          {/* Tagline */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.14, ease: EASE_PREMIUM }}
+            className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed"
+          >
+            One India. One Network. Every Lost Item Deserves a Way Back.
+            Discover, report, and recover belongings across cities, transit corridors, airports, and campuses nationwide.
+          </motion.p>
+
+          {/* Neumorphic Soft Recessed Search Capsule */}
+          <motion.form
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.22, ease: EASE_PREMIUM }}
+            onSubmit={handleSearch}
+            className="pt-2 mx-auto max-w-2xl"
+          >
+            <div className="search-capsule flex items-center p-1.5 sm:p-2">
+              <div className="relative flex flex-1 items-center min-w-0 pl-3">
+                <Search className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400 shrink-0 mr-2" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search anything across India... e.g. Black laptop, Titan watch"
+                  className="w-full h-11 bg-transparent text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  aria-label="Search lost and found items"
+                />
+              </div>
+
+              <div className="hidden sm:block h-6 w-px bg-slate-200 shrink-0 mx-2" />
+
+              {/* Pan-India Region Selector */}
+              <select
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                className="hidden sm:block h-10 rounded-full bg-slate-100/80 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 focus:outline-none cursor-pointer shrink-0 border border-slate-200/60"
+                aria-label="Filter by Indian region"
               >
-                <span className="pulse-ring h-2 w-2 rounded-full bg-emerald-500 inline-block" />
-                <span>Pan-India Network · 28 States & 8 Union Territories</span>
-              </motion.div>
-
-              {/* Editorial Headline */}
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.06, ease: EASE_PREMIUM }}
-                className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.035em] text-slate-950 leading-[1.08]"
-              >
-                Lost something?
-                <br />
-                <span className="text-accent-indigo">Let&apos;s help you find it.</span>
-              </motion.h1>
-
-              {/* Tagline */}
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.14, ease: EASE_PREMIUM }}
-                className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed"
-              >
-                One India. One Network. Every Lost Item Deserves a Way Back.
-                Discover, report, and recover belongings across cities, transit corridors, airports, and campuses nationwide.
-              </motion.p>
-
-              {/* Neumorphic Soft Recessed Search Capsule (Moodboard Top-Right) */}
-              <motion.form
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.22, ease: EASE_PREMIUM }}
-                onSubmit={handleSearch}
-                className="pt-2 max-w-xl"
-              >
-                <div className="search-capsule flex items-center p-1.5 sm:p-2">
-                  <div className="relative flex flex-1 items-center min-w-0 pl-3">
-                    <Search className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400 shrink-0 mr-2" />
-                    <input
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search anything across India... e.g. Black laptop, Titan watch"
-                      className="w-full h-11 bg-transparent text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                      aria-label="Search lost and found items"
-                    />
-                  </div>
-
-                  <div className="hidden sm:block h-6 w-px bg-slate-200 shrink-0 mx-2" />
-
-                  {/* Pan-India Region Selector */}
-                  <select
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                    className="hidden sm:block h-10 rounded-full bg-slate-100/80 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 focus:outline-none cursor-pointer shrink-0 border border-slate-200/60"
-                    aria-label="Filter by Indian region"
-                  >
-                    <option value="">All India (Default)</option>
-                    <optgroup label="States">
-                      {INDIAN_STATES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Union Territories">
-                      {UNION_TERRITORIES.map((ut) => (
-                        <option key={ut} value={ut}>
-                          {ut}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
-
-                  {/* Circular Floating Action Button */}
-                  <button
-                    type="submit"
-                    aria-label="Search items"
-                    className="ml-2 h-11 w-11 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0"
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {/* Popular Tags */}
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="font-medium text-slate-400">Popular:</span>
-                  {[
-                    "Black laptop bag",
-                    "Titan watch",
-                    "Metro wallet",
-                    "Passport sleeve",
-                  ].map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => {
-                        setQuery(item);
-                        const p = new URLSearchParams();
-                        p.set("q", item);
-                        if (region) p.set("state", region);
-                        router.push(`/explore?${p.toString()}`);
-                      }}
-                      className="rounded-full border border-slate-200/80 bg-white/80 px-3 py-0.5 font-medium text-slate-600 shadow-2xs hover:border-indigo-300 hover:text-indigo-600 transition-all active:scale-95"
-                    >
-                      {item}
-                    </button>
+                <option value="">All India (Default)</option>
+                <optgroup label="States">
+                  {INDIAN_STATES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
                   ))}
-                </div>
-              </motion.form>
+                </optgroup>
+                <optgroup label="Union Territories">
+                  {UNION_TERRITORIES.map((ut) => (
+                    <option key={ut} value={ut}>
+                      {ut}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
 
-              {/* Dual Action Cards */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3, ease: EASE_PREMIUM }}
-                className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-xl"
+              {/* Circular Floating Action Button */}
+              <button
+                type="submit"
+                aria-label="Search items"
+                className="ml-2 h-11 w-11 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0"
               >
-                <Link href="/reports/lost" className="block group">
-                  <div className="flex items-center justify-between gap-3.5 rounded-2xl bg-gradient-to-b from-slate-900 to-black p-4 text-left text-white border border-slate-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_24px_-6px_rgba(15,23,42,0.35)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_32px_-6px_rgba(15,23,42,0.45)] active:scale-[0.98]">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 border border-white/15 text-indigo-300 shrink-0">
-                        <PackageSearch className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold tracking-tight">I Lost Something</div>
-                        <div className="text-xs text-slate-400">Report & track across India</div>
-                      </div>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white shrink-0" />
-                  </div>
-                </Link>
-
-                <Link href="/reports/found" className="block group">
-                  <div className="flex items-center justify-between gap-3.5 rounded-2xl bg-white p-4 text-left text-slate-900 border border-slate-200/90 shadow-[0_2px_6px_rgba(15,23,42,0.05),0_8px_20px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-slate-300 group-hover:shadow-[0_12px_24px_-6px_rgba(15,23,42,0.12)] active:scale-[0.98]">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 shrink-0">
-                        <HandHeart className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold tracking-tight">I Found Something</div>
-                        <div className="text-xs text-slate-500">Help return it safely</div>
-                      </div>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-slate-900 shrink-0" />
-                  </div>
-                </Link>
-              </motion.div>
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
 
-            {/* Right Column: Floating Visual Node Canvas */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.2, ease: EASE_PREMIUM }}
-              className="lg:col-span-5 relative"
-            >
-              {/* Light Purple Gradient Aura Backdrop */}
-              <div className="relative rounded-3xl bg-gradient-to-br from-indigo-50/90 via-purple-50/70 to-amber-50/40 p-6 sm:p-8 border border-indigo-100/80 shadow-[0_20px_50px_-15px_rgba(99,102,241,0.12)] overflow-hidden">
-                {/* Decorative Network Grid & Location Signals */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#6366f108_1px,transparent_1px),linear-gradient(to_bottom,#6366f108_1px,transparent_1px)] bg-[size:24px_24px]" />
+            {/* Popular Tags */}
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
+              <span className="font-medium text-slate-400">Popular:</span>
+              {[
+                "Black laptop bag",
+                "Titan watch",
+                "Metro wallet",
+                "Passport sleeve",
+              ].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setQuery(item);
+                    const p = new URLSearchParams();
+                    p.set("q", item);
+                    if (region) p.set("state", region);
+                    router.push(`/explore?${p.toString()}`);
+                  }}
+                  className="rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 font-medium text-slate-600 shadow-2xs hover:border-indigo-300 hover:text-indigo-600 hover:bg-white transition-all active:scale-95"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </motion.form>
 
-                {/* Top Badge: Live Discovery Mesh */}
-                <div className="relative z-10 flex items-center justify-between pb-4 border-b border-indigo-100/80">
-                  <div className="flex items-center gap-2">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <span className="text-xs font-semibold text-slate-800">
-                      Live Discovery Mesh
-                    </span>
+          {/* Dual Action Cards */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3, ease: EASE_PREMIUM }}
+            className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto"
+          >
+            <Link href="/reports/lost" className="block group">
+              <div className="flex items-center justify-between gap-3.5 rounded-2xl bg-gradient-to-b from-slate-900 to-black p-4 text-left text-white border border-slate-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_24px_-6px_rgba(15,23,42,0.35)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_16px_32px_-6px_rgba(15,23,42,0.45)] active:scale-[0.98]">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 border border-white/15 text-indigo-300 shrink-0">
+                    <PackageSearch className="h-5 w-5" />
                   </div>
-                  <span className="text-[11px] font-mono font-medium text-indigo-600 bg-indigo-50 border border-indigo-200/50 px-2.5 py-0.5 rounded-full">
-                    LOSTPATH Active
-                  </span>
-                </div>
-
-                {/* 3 Staggered Floating Cards */}
-                <div className="relative z-10 mt-5 space-y-3.5">
-                  {/* Floating Card 1: Lost Wallet in Hyderabad */}
-                  <motion.div
-                    animate={{ y: [0, -6, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    className="rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md p-3.5 shadow-sm hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                          <Briefcase className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">
-                            Lost Leather Wallet
-                          </p>
-                          <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                            <MapPin className="h-3 w-3 text-indigo-500" />
-                            <span>Hyderabad · Hitec City</span>
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-full">
-                        Scanning
-                      </span>
-                    </div>
-                  </motion.div>
-
-                  {/* Floating Card 2: Found iPhone 15 in Delhi Airport */}
-                  <motion.div
-                    animate={{ y: [0, 6, 0] }}
-                    transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                    className="rounded-2xl border border-emerald-200/80 bg-white/95 backdrop-blur-md p-3.5 shadow-sm hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                          <Smartphone className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">
-                            Found iPhone 15 Pro
-                          </p>
-                          <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                            <Plane className="h-3 w-3 text-emerald-500" />
-                            <span>Delhi IGI Terminal 3</span>
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
-                        In Custody
-                      </span>
-                    </div>
-                  </motion.div>
-
-                  {/* Floating Card 3: Lost Backpack in Bengaluru */}
-                  <motion.div
-                    animate={{ y: [0, -5, 0] }}
-                    transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                    className="rounded-2xl border border-indigo-200/80 bg-white/95 backdrop-blur-md p-3.5 shadow-sm hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                          <Luggage className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">
-                            Lost Wildcraft Backpack
-                          </p>
-                          <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                            <Train className="h-3 w-3 text-purple-500" />
-                            <span>Bengaluru KSR Central</span>
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <Sparkles className="h-2.5 w-2.5" />
-                        94% Match
-                      </span>
-                    </div>
-                  </motion.div>
-                </div>
-
-                {/* Bottom Transit Link */}
-                <div className="relative z-10 mt-5 pt-3.5 border-t border-indigo-100/70 flex items-center justify-between text-[11px] text-slate-500">
-                  <div className="flex items-center gap-1.5">
-                    <Compass className="h-3.5 w-3.5 text-indigo-500" />
-                    <span>Connecting 28 States & 8 UTs</span>
+                  <div>
+                    <div className="text-sm font-bold tracking-tight">I Lost Something</div>
+                    <div className="text-xs text-slate-400">Report & track across India</div>
                   </div>
-                  <span className="font-semibold text-indigo-600">Zero-PII Encrypted</span>
                 </div>
+                <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white shrink-0" />
               </div>
-            </motion.div>
-          </div>
+            </Link>
+
+            <Link href="/reports/found" className="block group">
+              <div className="flex items-center justify-between gap-3.5 rounded-2xl bg-white p-4 text-left text-slate-900 border border-slate-200/90 shadow-[0_2px_6px_rgba(15,23,42,0.05),0_8px_20px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-slate-300 group-hover:shadow-[0_12px_24px_-6px_rgba(15,23,42,0.12)] active:scale-[0.98]">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 shrink-0">
+                    <HandHeart className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold tracking-tight">I Found Something</div>
+                    <div className="text-xs text-slate-500">Help return it safely</div>
+                  </div>
+                </div>
+                <ArrowRight className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-slate-900 shrink-0" />
+              </div>
+            </Link>
+          </motion.div>
         </div>
       </section>
 
