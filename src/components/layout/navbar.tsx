@@ -15,10 +15,12 @@ import {
   Compass,
   Building2,
   PhoneCall,
+  ArrowRight,
+  Plus,
 } from "lucide-react";
 
 const navLinks = [
-  { href: "/explore", label: "Search", icon: Search },
+  { href: "/explore", label: "Explore", icon: Search },
   { href: "/how-it-works", label: "How It Works", icon: Compass },
   { href: "/about", label: "FINDNET", icon: Building2 },
   { href: "/safety", label: "Safety", icon: ShieldCheck },
@@ -44,22 +46,22 @@ export function Navbar() {
   return (
     <>
       <motion.header
-        initial={{ y: -20, opacity: 0 }}
+        initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
           "fixed top-0 inset-x-0 z-50 transition-all duration-300",
           scrolled
-            ? "bg-white/90 backdrop-blur-xl shadow-[0_1px_12px_rgba(15,23,42,0.06)] border-b border-slate-200/70"
-            : "bg-white/60 backdrop-blur-md border-b border-transparent"
+            ? "bg-white/90 backdrop-blur-xl shadow-[0_1px_12px_rgba(15,23,42,0.06)] border-b border-slate-200/80"
+            : "bg-white/80 backdrop-blur-md border-b border-slate-100"
         )}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-[68px] items-center justify-between gap-4">
-            {/* Official Transparent Brand Lockup */}
+            {/* Official Logo */}
             <Logo size="md" variant="horizontal" />
 
-            {/* Desktop Navigation */}
+            {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const active =
@@ -89,29 +91,19 @@ export function Navbar() {
               })}
             </nav>
 
-            {/* Right Actions */}
+            {/* Right Tactile Actions */}
             <div className="hidden md:flex items-center gap-2.5">
-              <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/80 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                <span className="pulse-ring h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                <span>All India</span>
-              </div>
-
               <Link href="/reports/found">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 rounded-xl"
-                >
-                  I Found Item
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <Plus className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Found Item</span>
                 </Button>
               </Link>
 
               <Link href="/reports/lost">
-                <Button
-                  size="sm"
-                  className="btn-glow bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm shadow-indigo-600/25 rounded-xl px-4"
-                >
-                  Report Lost
+                <Button variant="obsidian" size="sm" className="gap-1.5">
+                  <span>Report Lost</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Button>
               </Link>
             </div>
@@ -139,16 +131,6 @@ export function Navbar() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="fixed top-[68px] inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xl px-4 py-5 md:hidden"
           >
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Pan-India Network
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                28 States & 8 UTs
-              </span>
-            </div>
-
             <div className="space-y-1 mb-4">
               {navLinks.map((link) => {
                 const Icon = link.icon;
@@ -173,12 +155,12 @@ export function Navbar() {
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
               <Link href="/reports/found">
-                <Button variant="outline" className="w-full text-xs font-semibold rounded-xl">
+                <Button variant="outline" className="w-full text-xs">
                   I Found Something
                 </Button>
               </Link>
               <Link href="/reports/lost">
-                <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl">
+                <Button variant="obsidian" className="w-full text-xs">
                   I Lost Something
                 </Button>
               </Link>
