@@ -155,28 +155,24 @@ export default function FindnetPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50">
-      {/* ── 1. AMBIENT ENTERPRISE HERO ───────────────────────── */}
-      <section className="relative overflow-hidden bg-[#080C1A] text-white pt-24 pb-20 sm:pt-28 sm:pb-28">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(99,102,241,0.22),rgba(255,255,255,0))]" />
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* ── 1. AMBIENT ENTERPRISE HERO (Matches First-Page Aesthetic) ── */}
+      <section className="relative hero-surface ambient-glow pt-16 pb-16 sm:pt-20 sm:pb-20 border-b border-slate-100 overflow-hidden bg-white">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
           <FadeIn>
-            <div className="text-center max-w-3xl mx-auto space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold text-indigo-300 backdrop-blur-md">
-                <Building2 className="h-3.5 w-3.5 text-indigo-400" />
+            <div className="text-center max-w-3xl mx-auto space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
+                <Building2 className="h-3.5 w-3.5 text-indigo-600" />
                 <span>FINDNET Institutional Desk System · Pan-India</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.035em] text-slate-950 leading-tight">
                 The Verified Custody Network for{" "}
-                <span className="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
                   Transit Hubs &amp; Campuses
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
                 A synchronized terminal lost-property desk architecture connecting airports, railway divisions, metro stations, universities, and hotels into one nationwide verified network.
               </p>
 
@@ -184,7 +180,7 @@ export default function FindnetPage() {
                 <button
                   type="button"
                   onClick={() => setShowApplyModal(true)}
-                  className="rounded-full bg-indigo-600 px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-all active:scale-95 flex items-center gap-2"
+                  className="rounded-full bg-slate-950 hover:bg-black text-white px-6 py-3 text-xs sm:text-sm font-bold shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2"
                 >
                   <Building2 className="h-4 w-4" />
                   <span>Onboard Your Institution Desk</span>
@@ -193,7 +189,7 @@ export default function FindnetPage() {
                 <Link href="/explore">
                   <button
                     type="button"
-                    className="rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition-all flex items-center gap-2"
+                    className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 px-6 py-3 text-xs sm:text-sm font-bold shadow-2xs transition-all flex items-center gap-2"
                   >
                     <span>Browse Public Registry</span>
                     <ArrowRight className="h-4 w-4" />
@@ -201,23 +197,23 @@ export default function FindnetPage() {
                 </Link>
               </div>
 
-              {/* 4 Pillars Stats */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-8 border-t border-white/10 text-left">
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <div className="text-2xl font-black text-indigo-400">142</div>
-                  <div className="text-[11px] text-slate-400 font-medium">Verified Desks Live</div>
+              {/* 4 Pillars Stats - Clean Light Aesthetic */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 max-w-4xl mx-auto pt-6 border-t border-slate-100 text-left">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                  <div className="text-2xl font-black text-indigo-600">142</div>
+                  <div className="text-[11px] text-slate-500 font-semibold mt-0.5">Verified Desks Live</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <div className="text-2xl font-black text-purple-400">28 + 8</div>
-                  <div className="text-[11px] text-slate-400 font-medium">States &amp; UT Coverage</div>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                  <div className="text-2xl font-black text-purple-600">28 + 8</div>
+                  <div className="text-[11px] text-slate-500 font-semibold mt-0.5">States &amp; UT Coverage</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <div className="text-2xl font-black text-emerald-400">100%</div>
-                  <div className="text-[11px] text-slate-400 font-medium">Chain-of-Custody Logged</div>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                  <div className="text-2xl font-black text-emerald-600">100%</div>
+                  <div className="text-[11px] text-slate-500 font-semibold mt-0.5">Chain-of-Custody Logged</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <div className="text-2xl font-black text-amber-400">Zero-PII</div>
-                  <div className="text-[11px] text-slate-400 font-medium">DPDPA 2023 Compliant</div>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                  <div className="text-2xl font-black text-slate-900">Zero-PII</div>
+                  <div className="text-[11px] text-slate-500 font-semibold mt-0.5">DPDPA 2023 Compliant</div>
                 </div>
               </div>
             </div>
@@ -360,24 +356,24 @@ export default function FindnetPage() {
                     </div>
                   </div>
 
-                  {/* Zero-PII Audit Ledger Sample */}
-                  <div className="rounded-2xl border border-slate-200/80 bg-slate-900 text-white p-4 space-y-3 font-mono text-[11px]">
-                    <div className="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2">
-                      <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-                        <ShieldCheck className="h-3.5 w-3.5" />
+                  {/* Zero-PII Audit Ledger Sample - Clean Light Theme */}
+                  <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-4 space-y-3 font-mono text-[11px] text-slate-800">
+                    <div className="flex items-center justify-between text-slate-500 border-b border-slate-200/80 pb-2">
+                      <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                         FINDNET Node Active
                       </span>
-                      <span>TLS 1.3 · SHA-256</span>
+                      <span className="text-[10px] text-slate-400">TLS 1.3 · SHA-256</span>
                     </div>
-                    <div className="space-y-1 text-slate-300">
-                      <div>LATEST_CUSTODIAL_HASH:</div>
-                      <div className="text-indigo-400 break-all text-[10px]">
+                    <div className="space-y-1 text-slate-700">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">LATEST_CUSTODIAL_HASH:</div>
+                      <div className="text-indigo-700 break-all text-[10px] bg-white p-2 rounded-lg border border-slate-200/70 font-mono">
                         a8f5b2c914d7e30129a6e19c3b88fd450b719482b5e7d6928e1
                       </div>
-                      <div className="pt-2 text-slate-400 text-[10px]">
+                      <div className="pt-1 text-slate-600 text-[10px]">
                         PHYSICAL_LOCKER: Vault Room 1 / Rack 4
                       </div>
-                      <div className="text-slate-400 text-[10px]">
+                      <div className="text-emerald-700 font-semibold text-[10px]">
                         HANDOVER_STATUS: Awaiting Verified Claimant OTP
                       </div>
                     </div>

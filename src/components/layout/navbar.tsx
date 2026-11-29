@@ -27,7 +27,7 @@ import { NotificationBell } from "@/components/common/notification-bell";
 
 const navLinks = [
   { href: "/explore", label: "Explore", icon: Search },
-  { href: "/matches", label: "AI Matches", icon: Sparkles, badge: "New" },
+  { href: "/matches", label: "AI Matches", icon: Sparkles },
   { href: "/how-it-works", label: "How It Works", icon: Compass },
   { href: "/findnet", label: "FINDNET", icon: Building2 },
   { href: "/safety", label: "Safety", icon: ShieldCheck },
@@ -91,11 +91,6 @@ export function Navbar() {
                   >
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                       <span>{link.label}</span>
-                      {link.badge && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[9px] font-extrabold text-indigo-700 uppercase tracking-wider leading-none">
-                          {link.badge}
-                        </span>
-                      )}
                     </span>
                     {active && (
                       <motion.div
@@ -128,9 +123,6 @@ export function Navbar() {
                   >
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
                       <span>{link.label}</span>
-                      {link.badge && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-indigo-600 animate-pulse" />
-                      )}
                     </span>
                     {active && (
                       <div className="absolute inset-0 rounded-full bg-indigo-50/90 border border-indigo-200/60 -z-10" />
@@ -246,11 +238,6 @@ export function Navbar() {
                     <Icon className="h-4 w-4 text-indigo-600" />
                     <span className="flex items-center gap-1.5">
                       <span>{link.label}</span>
-                      {link.badge && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-[9px] font-extrabold text-white uppercase tracking-wider leading-none">
-                          {link.badge}
-                        </span>
-                      )}
                     </span>
                   </Link>
                 );
