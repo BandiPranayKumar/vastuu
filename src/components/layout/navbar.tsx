@@ -73,7 +73,7 @@ export function Navbar() {
             <Logo size="md" variant="horizontal" />
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+            <nav className="hidden xl:flex items-center gap-1" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const active =
                   pathname === link.href ||
@@ -83,16 +83,16 @@ export function Navbar() {
                     key={link.href}
                     href={link.href}
                     className={cn(
-                      "relative px-3.5 py-2 text-sm font-medium rounded-xl transition-colors duration-150",
+                      "relative px-3 py-1.5 text-xs lg:text-[13px] font-semibold rounded-full whitespace-nowrap transition-colors duration-150",
                       active
-                        ? "text-indigo-700 font-semibold"
+                        ? "text-indigo-700"
                         : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/70"
                     )}
                   >
-                    <span className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                       <span>{link.label}</span>
                       {link.badge && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-[9px] font-extrabold text-white uppercase tracking-wider leading-none">
+                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[9px] font-extrabold text-indigo-700 uppercase tracking-wider leading-none">
                           {link.badge}
                         </span>
                       )}
@@ -100,7 +100,7 @@ export function Navbar() {
                     {active && (
                       <motion.div
                         layoutId="nav-active-pill"
-                        className="absolute inset-0 rounded-xl bg-indigo-50/90 border border-indigo-200/60 -z-10"
+                        className="absolute inset-0 rounded-full bg-indigo-50/90 border border-indigo-200/60 -z-10"
                         transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
                       />
                     )}
@@ -109,51 +109,74 @@ export function Navbar() {
               })}
             </nav>
 
-            {/* Right Tactile Actions - Clay Agency Capsule Style */}
-            <div className="hidden md:flex items-center gap-2.5">
-              <Link href="/reports/found">
+            {/* Desktop Mid Nav (Compact view for md/lg screens) */}
+            <nav className="hidden md:flex xl:hidden items-center gap-0.5" aria-label="Compact navigation">
+              {navLinks.slice(0, 4).map((link) => {
+                const active =
+                  pathname === link.href ||
+                  (link.href !== "/" && pathname?.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={cn(
+                      "relative px-2.5 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap transition-colors duration-150",
+                      active
+                        ? "text-indigo-700"
+                        : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/70"
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <span>{link.label}</span>
+                      {link.badge && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-indigo-600 animate-pulse" />
+                      )}
+                    </span>
+                    {active && (
+                      <div className="absolute inset-0 rounded-full bg-indigo-50/90 border border-indigo-200/60 -z-10" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Right Tactile Actions - Sleek & Uncluttered */}
+            <div className="hidden md:flex items-center gap-2">
+              <Link href="/reports/found" className="whitespace-nowrap">
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 active:scale-95"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 active:scale-95 whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Found Item</span>
+                  <span>Found</span>
                 </button>
               </Link>
 
-              <Link href="/reports/lost">
+              <Link href="/reports/lost" className="whitespace-nowrap">
                 <button
                   type="button"
-                  className="group inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-5 py-2 text-xs font-semibold tracking-wide text-white shadow-md shadow-slate-950/10 transition-all duration-150 hover:bg-black hover:scale-[1.03] active:scale-95"
+                  className="group inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition-all duration-150 hover:bg-black hover:scale-[1.02] active:scale-95 whitespace-nowrap"
                 >
                   <span>Report Lost</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
               </Link>
 
               {/* Notification Bell */}
               <NotificationBell />
 
-              {/* Auth Pill: Shows Profile Avatar when logged in or Sign In link when logged out */}
+              {/* User Profile Avatar */}
               {session?.user ? (
-                <Link href="/profile" className="ml-1">
-                  <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/80 hover:bg-indigo-50 hover:border-indigo-200 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors shadow-2xs">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-[11px] font-bold text-white">
-                      {session.user.name?.charAt(0).toUpperCase() || "U"}
-                    </div>
-                    <span className="hidden lg:inline-block max-w-[100px] truncate">
-                      {session.user.name?.split(" ")[0]}
-                    </span>
-                    <span className="text-[10px] text-indigo-600 bg-white px-2 py-0.5 rounded-full border border-indigo-100 font-mono">
-                      {roleLabel.split(" ")[0]}
-                    </span>
+                <Link href="/profile" title={`${session.user.name || "User"} (${roleLabel})`} className="ml-0.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-[11px] font-bold text-white ring-2 ring-slate-100 hover:ring-indigo-300 transition-all shadow-2xs">
+                    {session.user.name?.charAt(0).toUpperCase() || "U"}
                   </div>
                 </Link>
               ) : (
-                <Link href="/auth/login" className="ml-1">
+                <Link href="/auth/login" className="ml-0.5">
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-100/70 hover:bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-800 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/70 hover:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-all active:scale-95 whitespace-nowrap"
                   >
                     <User className="h-3.5 w-3.5" />
                     <span>Sign In</span>
