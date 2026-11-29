@@ -20,11 +20,13 @@ import {
   Plus,
   User,
   LayoutDashboard,
+  Sparkles,
 } from "lucide-react";
 import { Role, ROLES } from "@/lib/roles";
 
 const navLinks = [
   { href: "/explore", label: "Explore", icon: Search },
+  { href: "/matches", label: "AI Matches", icon: Sparkles, badge: "New" },
   { href: "/how-it-works", label: "How It Works", icon: Compass },
   { href: "/about", label: "FINDNET", icon: Building2 },
   { href: "/safety", label: "Safety", icon: ShieldCheck },
@@ -86,7 +88,14 @@ export function Navbar() {
                         : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/70"
                     )}
                   >
-                    {link.label}
+                    <span className="flex items-center gap-1.5">
+                      <span>{link.label}</span>
+                      {link.badge && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-[9px] font-extrabold text-white uppercase tracking-wider leading-none">
+                          {link.badge}
+                        </span>
+                      )}
+                    </span>
                     {active && (
                       <motion.div
                         layoutId="nav-active-pill"
@@ -205,7 +214,14 @@ export function Navbar() {
                     )}
                   >
                     <Icon className="h-4 w-4 text-indigo-600" />
-                    {link.label}
+                    <span className="flex items-center gap-1.5">
+                      <span>{link.label}</span>
+                      {link.badge && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-[9px] font-extrabold text-white uppercase tracking-wider leading-none">
+                          {link.badge}
+                        </span>
+                      )}
+                    </span>
                   </Link>
                 );
               })}

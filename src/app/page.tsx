@@ -636,11 +636,21 @@ export default function HomePage() {
               </div>
 
               {/* Crucial Ethical AI Verification Disclaimer */}
-              <div className="mt-8 pt-6 border-t border-slate-800 flex items-start sm:items-center gap-3 text-xs text-slate-400 bg-slate-950/50 p-4 rounded-xl border border-slate-800/80">
-                <ShieldAlert className="h-5 w-5 text-amber-400 shrink-0" />
-                <p>
-                  <strong className="text-slate-200">Integrity Principle:</strong> Matches are presented as candidates for double-blind verification, never automatic proof of ownership. Claimants must furnish private identifying details (serial numbers, interior contents, or purchase receipts) before custody handover is authorized.
-                </p>
+              <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400 bg-slate-950/50 p-4 sm:p-5 rounded-2xl border border-slate-800/80">
+                <div className="flex items-start gap-3">
+                  <ShieldAlert className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                  <p>
+                    <strong className="text-slate-200">Integrity Principle:</strong> Matches are presented as candidates for double-blind verification, never automatic proof of ownership. Claimants must furnish private identifying details before custody handover is authorized.
+                  </p>
+                </div>
+                <Link href="/matches" className="shrink-0">
+                  <button
+                    type="button"
+                    className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2 text-xs shadow-md shadow-indigo-600/30 transition-all hover:scale-105"
+                  >
+                    View AI Match Center →
+                  </button>
+                </Link>
               </div>
             </div>
           </FadeIn>
