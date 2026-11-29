@@ -179,7 +179,7 @@ function ExploreContent() {
           <FadeIn className="text-center space-y-4">
             <div className="flex justify-center">
               <Badge variant="panIndia" className="text-sm px-4 py-1.5 shadow-xs">
-                Pan-India Search &amp; PostGIS Corridors · Phase 5
+                Pan-India Discovery Feed · Live Transit Network
               </Badge>
             </div>
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-950">
