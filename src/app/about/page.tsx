@@ -28,11 +28,11 @@ const PHASES = [
   { num: "01", title: "Foundation", desc: "Next.js 14 scaffold, Prisma schema, 28-state constants, component library.", done: true },
   { num: "02", title: "Homepage UI/UX", desc: "8-section premium homepage, animated hero, India network stats.", done: true },
   { num: "03", title: "Auth & RBAC", desc: "6-tier role system, secure JWT sessions, middleware route guards.", done: true },
-  { num: "04", title: "Reporting", desc: "5-step Lost & Found workflows, Zero-PII API, serial number hashing.", done: true },
-  { num: "05", title: "Search & PostGIS", desc: "Full-text search, vector embeddings, geographic corridor matching.", done: false },
-  { num: "06", title: "AI Matching", desc: "Multimodal similarity engine connecting lost ↔ found candidates.", done: false },
-  { num: "07", title: "FINDNET", desc: "Verified institution desk system for airports, railways & campuses.", done: false },
-  { num: "08", title: "Trust & Safety", desc: "Double-blind verification, evidence vault, audited handovers.", done: false },
+  { num: "04", title: "Zero-PII Reporting", desc: "5-step Lost & Found workflows, Zero-PII API, serial number hashing.", done: true },
+  { num: "05", title: "Search & PostGIS", desc: "Full-text search, BM25 ranking, geographic transit corridor matching.", done: true },
+  { num: "06", title: "AI Matching Engine", desc: "Multimodal similarity engine connecting lost ↔ found candidates.", done: true },
+  { num: "07", title: "FINDNET & Radar", desc: "Verified institution desk system for airports, railways & push alerts.", done: true },
+  { num: "08", title: "Trust & Safety", desc: "Double-blind verification, evidence vault, audited handovers.", done: true },
 ];
 
 const FINDNET_ORGS = [
@@ -186,9 +186,9 @@ export default function AboutPage() {
                     as verified on VASTUU.
                   </p>
                 </div>
-                <Link href="/contact" className="shrink-0">
+                <Link href="/findnet" className="shrink-0">
                   <Button className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl px-6 py-3">
-                    Inquire for FINDNET <ArrowRight className="ml-2 h-4 w-4" />
+                    Open FINDNET Portal <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
               </div>

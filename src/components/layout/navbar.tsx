@@ -23,12 +23,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Role, ROLES } from "@/lib/roles";
+import { NotificationBell } from "@/components/common/notification-bell";
 
 const navLinks = [
   { href: "/explore", label: "Explore", icon: Search },
   { href: "/matches", label: "AI Matches", icon: Sparkles, badge: "New" },
   { href: "/how-it-works", label: "How It Works", icon: Compass },
-  { href: "/about", label: "FINDNET", icon: Building2 },
+  { href: "/findnet", label: "FINDNET", icon: Building2 },
   { href: "/safety", label: "Safety", icon: ShieldCheck },
   { href: "/contact", label: "Contact", icon: PhoneCall },
 ];
@@ -130,6 +131,9 @@ export function Navbar() {
                 </button>
               </Link>
 
+              {/* Notification Bell */}
+              <NotificationBell />
+
               {/* Auth Pill: Shows Profile Avatar when logged in or Sign In link when logged out */}
               {session?.user ? (
                 <Link href="/profile" className="ml-1">
@@ -158,15 +162,18 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Mobile Toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            {/* Mobile Actions */}
+            <div className="flex md:hidden items-center gap-1.5">
+              <NotificationBell />
+              <button
+                type="button"
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
+                aria-label="Toggle navigation menu"
+              >
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </div>
           </div>
         </div>
       </motion.header>

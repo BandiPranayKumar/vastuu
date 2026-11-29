@@ -25,9 +25,17 @@ export async function GET() {
         unionTerritoriesCount: 8,
         defaultScope: "All India",
       },
-      phases: {
-        phase1: "Completed (Technical Foundation & Audit)",
-        current: "Phase 1 - Awaiting User Approval to Proceed",
+      services: {
+        multimodalAiMatching: "operational",
+        postGisCorridorEngine: "operational",
+        fullTextDiscovery: "operational",
+        notificationAlertRadar: "operational",
+        findnetInstitutionalGateway: "operational",
+        zeroPiiCryptography: "operational",
+      },
+      compliance: {
+        standard: "DPDPA 2023 Zero-PII Standard",
+        sha256Hashing: "enforced",
       },
     },
     { status: 200 }
