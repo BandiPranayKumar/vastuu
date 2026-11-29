@@ -41,11 +41,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/matches" className="hover:text-white transition-colors flex items-center gap-1.5">
-                  <span>AI Match Center</span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[9px] font-bold">
-                    NEW
-                  </span>
+                <Link href="/matches" className="hover:text-white transition-colors">
+                  AI Match Center
                 </Link>
               </li>
               <li>
