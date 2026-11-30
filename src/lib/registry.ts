@@ -11,6 +11,7 @@ import {
   calculateHaversineDistance,
   isWithinTransitCorridor,
 } from "./geo-corridor";
+import { expandCrossLingualQuery } from "./multilingual";
 
 export interface PublicReportItem {
   id: string;
@@ -417,10 +418,11 @@ export async function searchRegistry(options: SearchOptions): Promise<{
         distKm = calculateHaversineDistance(nearLat, nearLon, item.latitude, item.longitude);
       }
 
-      // Weighted Full-Text Search Scoring (Title, Brand, Category, Description)
+      // Weighted Full-Text Search Scoring with Multilingual Cross-Lingual Synonyms
       const cleanQ = q.trim().toLowerCase();
       if (cleanQ) {
-        const tokens = cleanQ.split(/\s+/).filter(Boolean);
+        const expandedSynonyms = expandCrossLingualQuery(cleanQ);
+        const tokens = Array.from(new Set([...cleanQ.split(/\s+/).filter(Boolean), ...expandedSynonyms]));
         const titleLower = item.title.toLowerCase();
         const descLower = item.description.toLowerCase();
         const brandLower = (item.brand || "").toLowerCase();
@@ -434,13 +436,13 @@ export async function searchRegistry(options: SearchOptions): Promise<{
         if (descLower.includes(cleanQ)) score += 20;
         if (locLower.includes(cleanQ)) score += 15;
 
-        // Individual token matching
+        // Individual token and multilingual synonym matching
         tokens.forEach((token) => {
-          if (titleLower.includes(token)) score += 15;
-          if (brandLower.includes(token)) score += 12;
-          if (modelLower.includes(token)) score += 10;
-          if (descLower.includes(token)) score += 5;
-          if (locLower.includes(token)) score += 4;
+          if (titleLower.includes(token)) score += 18;
+          if (brandLower.includes(token)) score += 14;
+          if (modelLower.includes(token)) score += 12;
+          if (descLower.includes(token)) score += 8;
+          if (locLower.includes(token)) score += 5;
         });
       } else {
         score = 80; // Baseline score when no keyword is typed

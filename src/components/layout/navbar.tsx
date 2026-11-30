@@ -24,11 +24,12 @@ import {
 } from "lucide-react";
 import { Role, ROLES } from "@/lib/roles";
 import { NotificationBell } from "@/components/common/notification-bell";
+import { LanguageSwitcher } from "@/components/common/language-switcher";
 
 const navLinks = [
   { href: "/explore", label: "Explore", icon: Search },
   { href: "/matches", label: "AI Matches", icon: Sparkles },
-  { href: "/how-it-works", label: "How It Works", icon: Compass },
+  { href: "/corridors", label: "Corridors", icon: Compass },
   { href: "/findnet", label: "FINDNET", icon: Building2 },
   { href: "/safety", label: "Safety", icon: ShieldCheck },
   { href: "/contact", label: "Contact", icon: PhoneCall },
@@ -154,6 +155,9 @@ export function Navbar() {
                 </button>
               </Link>
 
+              {/* Language Switcher */}
+              <LanguageSwitcher />
+
               {/* Notification Bell */}
               <NotificationBell />
 
@@ -179,6 +183,7 @@ export function Navbar() {
 
             {/* Mobile Actions */}
             <div className="flex md:hidden items-center gap-1.5">
+              <LanguageSwitcher />
               <NotificationBell />
               <button
                 type="button"

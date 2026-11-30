@@ -56,7 +56,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/how-it-works#lostpath" className="hover:text-white transition-colors">
+                <Link href="/corridors" className="hover:text-white transition-colors">
                   LOSTPATH Corridors
                 </Link>
               </li>

@@ -44,7 +44,9 @@ import {
   Cpu,
   Layers,
   ShieldAlert,
+  Mic,
 } from "lucide-react";
+import { VoiceSearchModal } from "@/components/common/voice-search-modal";
 import {
   INDIAN_STATES,
   UNION_TERRITORIES,
@@ -145,6 +147,7 @@ export default function HomePage() {
   const [region, setRegion] = useState("");
   const [itemFilter, setItemFilter] = useState<"ALL" | "LOST" | "FOUND">("ALL");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -247,15 +250,39 @@ export default function HomePage() {
                 </optgroup>
               </select>
 
+              {/* Voice Search Button */}
+              <button
+                type="button"
+                onClick={() => setIsVoiceOpen(true)}
+                title="Voice Search (English & Indian Languages)"
+                className="h-10 w-10 rounded-full flex items-center justify-center text-indigo-600 hover:bg-indigo-50/80 active:scale-95 transition-all shrink-0 ml-1"
+                aria-label="Voice Search"
+              >
+                <Mic className="h-4.5 w-4.5" />
+              </button>
+
               {/* Circular Floating Action Button */}
               <button
                 type="submit"
                 aria-label="Search items"
-                className="ml-2 h-11 w-11 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0"
+                className="ml-1 h-11 w-11 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
+
+            {/* Voice Search Modal */}
+            <VoiceSearchModal
+              isOpen={isVoiceOpen}
+              onClose={() => setIsVoiceOpen(false)}
+              onResult={(res) => {
+                setQuery(res);
+                const p = new URLSearchParams();
+                p.set("q", res);
+                if (region) p.set("state", region);
+                router.push(`/explore?${p.toString()}`);
+              }}
+            />
 
             {/* Popular Tags */}
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">

@@ -31,8 +31,11 @@ import {
   Layers,
   ChevronRight,
   Loader2,
+  Mic,
 } from "lucide-react";
 import { INDIAN_STATES, UNION_TERRITORIES, ITEM_CATEGORIES } from "@/lib/constants";
+import { VoiceSearchModal } from "@/components/common/voice-search-modal";
+import { expandCrossLingualQuery, SupportedLanguage } from "@/lib/multilingual";
 import { POPULAR_CORRIDORS } from "@/lib/geo-corridor";
 import { PublicReportItem, SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
 
@@ -60,11 +63,12 @@ function getCategoryIcon(cat: string) {
 const POPULAR_SEARCHES = [
   "Dell XPS 15",
   "iPhone 15 Pro",
+  "चश्मा / Eyewear",
+  "बटुआ / Wallet",
   "Titan watch",
   "Wildcraft rucksack",
   "Passport",
   "AirPods Pro",
-  "Leather wallet",
 ];
 
 function ExploreContent() {
@@ -81,6 +85,18 @@ function ExploreContent() {
   const [items, setItems] = useState<PublicReportItem[]>(SEED_PAN_INDIA_REPORTS);
   const [loading, setLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(SEED_PAN_INDIA_REPORTS.length);
+  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
+  const [currentLang, setCurrentLang] = useState<SupportedLanguage>("en");
+
+  // Listen to language changes from navbar
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<{ lang: SupportedLanguage }>;
+      if (custom.detail?.lang) setCurrentLang(custom.detail.lang);
+    };
+    window.addEventListener("vastuu_language_change", handler);
+    return () => window.removeEventListener("vastuu_language_change", handler);
+  }, []);
 
   // Sync state from URL params on load
   useEffect(() => {
@@ -193,7 +209,7 @@ function ExploreContent() {
             </p>
           </FadeIn>
 
-          {/* Search Input Box */}
+          {/* Search Input Box with Integrated Voice Search */}
           <FadeIn delay={0.08}>
             <div className="relative">
               <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
@@ -202,18 +218,37 @@ function ExploreContent() {
                 placeholder="Search by keyword, brand (Apple, Dell), airport, train, or city..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-16 pl-14 pr-12 rounded-2xl border-slate-200 bg-white/95 backdrop-blur-sm shadow-lg text-base focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                className="h-16 pl-14 pr-24 rounded-2xl border-slate-200 bg-white/95 backdrop-blur-sm shadow-lg text-base focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
               />
-              {searchTerm && (
+              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm("")}
+                    className="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </button>
+                )}
                 <button
-                  onClick={() => setSearchTerm("")}
-                  className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-                  aria-label="Clear search"
+                  type="button"
+                  onClick={() => setIsVoiceOpen(true)}
+                  title="Voice Search (English, Hindi & Indian Languages)"
+                  className="p-2.5 rounded-xl text-indigo-600 hover:bg-indigo-50 active:scale-95 transition-all flex items-center justify-center bg-indigo-50/70"
+                  aria-label="Voice Search"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <Mic className="h-4.5 w-4.5" />
                 </button>
-              )}
+              </div>
             </div>
+
+            {/* Voice Search Modal */}
+            <VoiceSearchModal
+              isOpen={isVoiceOpen}
+              onClose={() => setIsVoiceOpen(false)}
+              onResult={(query) => setSearchTerm(query)}
+              currentLang={currentLang}
+            />
 
             {/* Popular quick searches */}
             {!searchTerm && (
