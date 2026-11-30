@@ -85,6 +85,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/admin" className="hover:text-white transition-colors">
+                  Command Centre
+                </Link>
+              </li>
+              <li>
                 <Link href="/safety#handover" className="hover:text-white transition-colors">
                   Safe Handovers
                 </Link>
