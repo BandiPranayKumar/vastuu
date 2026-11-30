@@ -7,8 +7,9 @@ export async function GET() {
   return NextResponse.json(
     {
       status: "healthy",
-      service: "VASTUU Web Application",
-      version: "0.1.0",
+      service: "VASTUU Pan-India Platform",
+      version: "1.0.0-production",
+      environment: process.env.NODE_ENV || "production",
       timestamp: new Date().toISOString(),
       system: {
         uptimeSeconds: Math.floor(uptime),

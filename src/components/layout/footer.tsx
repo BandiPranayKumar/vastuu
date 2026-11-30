@@ -104,6 +104,11 @@ export function Footer() {
                   Terms of Service
                 </Link>
               </li>
+              <li>
+                <Link href="/status" className="hover:text-white transition-colors">
+                  System Status
+                </Link>
+              </li>
             </ul>
           </div>
 
