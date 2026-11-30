@@ -42,12 +42,12 @@ import {
 
 export default function AuthorityDashboardPage() {
   const [activeTab, setActiveTab] = useState<"flags" | "stolen" | "evidence" | "audit">("flags");
-  const [flags, setFlags] = useState<TrustFlag[]>([]);
-  const [stolenItems, setStolenItems] = useState<StolenItemRecord[]>([]);
-  const [evidenceList, setEvidenceList] = useState<EvidenceEntry[]>([]);
-  const [auditList, setAuditList] = useState<AuditEntry[]>([]);
-  const [officers, setOfficers] = useState<AuthorityOfficer[]>([]);
-  const [stats, setStats] = useState(getTrustDashboardStats());
+  const [flags, setFlags] = useState<TrustFlag[]>(() => getAllFlags());
+  const [stolenItems, setStolenItems] = useState<StolenItemRecord[]>(() => getAllStolenItems());
+  const [evidenceList, setEvidenceList] = useState<EvidenceEntry[]>(() => getAllEvidence());
+  const [auditList, setAuditList] = useState<AuditEntry[]>(() => getAuditTrail());
+  const [officers, setOfficers] = useState<AuthorityOfficer[]>(() => getAllOfficers());
+  const [stats, setStats] = useState(() => getTrustDashboardStats());
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFlag, setSelectedFlag] = useState<TrustFlag | null>(null);
   const [selectedStolen, setSelectedStolen] = useState<StolenItemRecord | null>(null);
