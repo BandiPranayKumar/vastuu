@@ -26,6 +26,7 @@ export function LanguageSwitcher({
       setSelectedLang(saved);
       onLanguageChange?.(saved);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

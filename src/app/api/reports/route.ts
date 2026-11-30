@@ -54,12 +54,13 @@ export async function POST(request: Request) {
         .digest("hex");
     }
 
-    // Attempt to persist in Database via Prisma if available
+    // Attempt to persist in Database via Prisma if configured
     let savedReport = null;
-    try {
-      const userId = (session?.user as unknown as { id?: string })?.id || "usr-citizen-1";
+    if (process.env.DATABASE_URL) {
+      try {
+        const userId = (session?.user as unknown as { id?: string })?.id || "usr-citizen-1";
 
-      savedReport = await prisma.report.create({
+        savedReport = await prisma.report.create({
         data: {
           id: referenceCode.toLowerCase(),
           userId,
@@ -83,8 +84,9 @@ export async function POST(request: Request) {
           eventTime: eventTime || null,
         },
       });
-    } catch {
-      // Gracefully continue in preview mode if DB is disconnected
+      } catch {
+        // Gracefully continue in preview mode if DB is disconnected
+      }
     }
 
     return NextResponse.json(

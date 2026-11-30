@@ -279,9 +279,10 @@ export async function searchRegistry(options: SearchOptions): Promise<{
 
   let allItems: PublicReportItem[] = [...SEED_PAN_INDIA_REPORTS];
 
-  // Try fetching fresh items from PostgreSQL if Prisma is connected
-  try {
-    const dbReports = await prisma.report.findMany({
+  // Try fetching fresh items from PostgreSQL if Prisma is configured
+  if (process.env.DATABASE_URL) {
+    try {
+      const dbReports = await prisma.report.findMany({
       where: {
         status: { in: ["ACTIVE", "POTENTIAL_MATCH", "CLAIM_PENDING"] },
       },
@@ -332,8 +333,9 @@ export async function searchRegistry(options: SearchOptions): Promise<{
       const existingIds = new Set(mappedDbItems.map((i) => i.id));
       allItems = [...mappedDbItems, ...SEED_PAN_INDIA_REPORTS.filter((s) => !existingIds.has(s.id))];
     }
-  } catch {
-    // Gracefully operate with seed registry
+    } catch {
+      // Gracefully operate with seed registry
+    }
   }
 
   // Find requested corridor if specified

@@ -1,16 +1,37 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { Mic, MicOff, X, Volume2, Sparkles, Check, Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Mic, MicOff, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { SUPPORTED_LANGUAGES, SupportedLanguage, UI_TRANSLATIONS } from "@/lib/multilingual";
+import { SupportedLanguage, UI_TRANSLATIONS } from "@/lib/multilingual";
 
 interface VoiceSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onResult: (query: string) => void;
   currentLang?: SupportedLanguage;
+}
+
+interface SpeechRecognitionEvent {
+  results: {
+    length: number;
+    [index: number]: {
+      [index: number]: { transcript: string };
+      isFinal: boolean;
+    };
+  };
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start: () => void;
+  abort: () => void;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
 }
 
 export function VoiceSearchModal({
@@ -23,7 +44,7 @@ export function VoiceSearchModal({
   const [transcript, setTranscript] = useState("");
   const [selectedLocale, setSelectedLocale] = useState<string>("en-IN");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const recognitionRef = useRef<unknown>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   const t = UI_TRANSLATIONS[currentLang] || UI_TRANSLATIONS.en;
 
@@ -39,30 +60,22 @@ export function VoiceSearchModal({
     }
   }, [currentLang]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      stopListening();
-      setTranscript("");
-      setErrorMessage(null);
-      return;
+  const stopListening = useCallback(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.abort();
+      recognitionRef.current = null;
     }
+    setIsListening(false);
+  }, []);
 
-    startListening();
-
-    return () => {
-      stopListening();
-    };
-  }, [isOpen, selectedLocale]);
-
-  const startListening = () => {
+  const startListening = useCallback(() => {
     setErrorMessage(null);
     setTranscript("");
 
-    // Check for Web Speech API support in browser
     const SpeechRecognition =
-      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+      (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionInstance; webkitSpeechRecognition?: new () => SpeechRecognitionInstance })
         .SpeechRecognition ||
-      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+      (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionInstance; webkitSpeechRecognition?: new () => SpeechRecognitionInstance })
         .webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
@@ -71,19 +84,16 @@ export function VoiceSearchModal({
     }
 
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const recognition = new (SpeechRecognition as any)();
+      const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.lang = selectedLocale;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       recognition.onstart = () => {
         setIsListening(true);
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: SpeechRecognitionEvent) => {
         let currentTranscript = "";
         for (let i = 0; i < event.results.length; i++) {
           currentTranscript += event.results[i][0].transcript;
@@ -100,8 +110,7 @@ export function VoiceSearchModal({
         }
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event: { error: string }) => {
         if (event.error !== "no-speech") {
           setErrorMessage(`Mic error: ${event.error || "Permission required"}.`);
         }
@@ -118,16 +127,22 @@ export function VoiceSearchModal({
       setErrorMessage("Microphone access could not be initialized.");
       setIsListening(false);
     }
-  };
+  }, [onClose, onResult, selectedLocale]);
 
-  const stopListening = () => {
-    if (recognitionRef.current) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (recognitionRef.current as any).abort?.();
-      recognitionRef.current = null;
+  useEffect(() => {
+    if (!isOpen) {
+      stopListening();
+      setTranscript("");
+      setErrorMessage(null);
+      return;
     }
-    setIsListening(false);
-  };
+
+    startListening();
+
+    return () => {
+      stopListening();
+    };
+  }, [isOpen, selectedLocale, startListening, stopListening]);
 
   const handleSimulateVoice = (sampleText: string) => {
     setTranscript(sampleText);
