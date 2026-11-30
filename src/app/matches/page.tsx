@@ -17,7 +17,6 @@ import {
   MapPin,
   Clock,
   Layers,
-  AlertTriangle,
   HelpCircle,
   Eye,
   FileCheck,
@@ -173,23 +172,8 @@ export default function MatchesPage() {
 
       {/* ── TAB 1: LIVE CANDIDATE PAIRS ─────────────────────────── */}
       {activeTab === "live" && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-6">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-8">
           <div className="space-y-6">
-            {/* Advisory Alert Banner */}
-            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/90 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-950">
-              <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="h-5 w-5 text-amber-700" />
-                </div>
-                <div>
-                  <strong className="font-bold text-amber-950">Algorithmic Match Notice:</strong> Match scores represent discovery ranking probability across physical markers—not legal proof of ownership. Double-blind verification is mandatory before physical custody transfer.
-                </div>
-              </div>
-              <Badge variant="outline" className="border-amber-300 text-amber-900 bg-amber-100/60 shrink-0">
-                Safe Handover Enforced
-              </Badge>
-            </div>
-
             {/* Candidate Matrix Grid */}
             <div className="grid grid-cols-1 gap-8">
               {matches.map((pair, idx) => (
