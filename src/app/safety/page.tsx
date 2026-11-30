@@ -142,26 +142,36 @@ export default function SafetyPage() {
           </div>
         </FadeIn>
 
-        {/* High-Contrast Closing Action Card */}
+        {/* Clean Architectural Closing Action Card (Matches Homepage Light Aesthetic) */}
         <FadeIn>
-          <div className="rounded-3xl bg-[#090D1A] border border-slate-800 text-white p-8 sm:p-12 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="rounded-3xl bg-white border border-slate-200/90 text-slate-950 p-8 sm:p-12 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
-              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950">
                 Report a Safety Concern or Suspicious Activity
               </h3>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Our Trust &amp; Safety desk reviews reported anomalies, extortion attempts, or invalid claim patterns 24/7.
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Our Trust &amp; Safety desk reviews reported anomalies, extortion attempts, or invalid claim patterns 24/7. Authorized officers can also access the national authority terminal.
               </p>
             </div>
 
-            <Link href="/contact">
-              <button
-                type="button"
-                className="rounded-full bg-white text-slate-950 hover:bg-slate-100 px-6 py-3 text-xs font-bold tracking-wide shadow-md hover:scale-105 active:scale-95 transition-all shrink-0"
-              >
-                Contact Safety Desk →
-              </button>
-            </Link>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link href="/authority">
+                <button
+                  type="button"
+                  className="rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-800 px-5 py-2.5 text-xs font-bold tracking-wide shadow-2xs hover:scale-[1.02] active:scale-95 transition-all"
+                >
+                  Authority Terminal →
+                </button>
+              </Link>
+              <Link href="/contact">
+                <button
+                  type="button"
+                  className="rounded-full bg-slate-950 text-white hover:bg-black px-6 py-2.5 text-xs font-bold tracking-wide shadow-sm hover:scale-[1.02] active:scale-95 transition-all"
+                >
+                  Contact Safety Desk →
+                </button>
+              </Link>
+            </div>
           </div>
         </FadeIn>
       </div>

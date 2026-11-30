@@ -27,6 +27,7 @@ import {
   KeyRound,
   ShieldAlert,
   Send,
+  Plus,
 } from "lucide-react";
 import { ALL_INDIAN_REGIONS } from "@/lib/constants";
 
@@ -177,22 +178,32 @@ export default function FindnetPage() {
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <Link href="/findnet/desk">
+                  <button
+                    type="button"
+                    className="rounded-full bg-slate-950 hover:bg-black text-white px-6 py-3 text-xs sm:text-sm font-bold shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2"
+                  >
+                    <Building2 className="h-4 w-4 text-emerald-400" />
+                    <span>Launch Staff Terminal Workspace →</span>
+                  </button>
+                </Link>
+
                 <button
                   type="button"
                   onClick={() => setShowApplyModal(true)}
-                  className="rounded-full bg-slate-950 hover:bg-black text-white px-6 py-3 text-xs sm:text-sm font-bold shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2"
+                  className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 px-6 py-3 text-xs sm:text-sm font-bold shadow-2xs transition-all flex items-center gap-2"
                 >
-                  <Building2 className="h-4 w-4" />
-                  <span>Onboard Your Institution Desk</span>
+                  <Plus className="h-4 w-4 text-indigo-600" />
+                  <span>Onboard New Authority Desk</span>
                 </button>
 
                 <Link href="/explore">
                   <button
                     type="button"
-                    className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 px-6 py-3 text-xs sm:text-sm font-bold shadow-2xs transition-all flex items-center gap-2"
+                    className="rounded-full border border-slate-200/80 bg-slate-50 hover:bg-slate-100 text-slate-600 px-5 py-3 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"
                   >
-                    <span>Browse Public Registry</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <span>Public Registry</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </Link>
               </div>
@@ -381,18 +392,17 @@ export default function FindnetPage() {
 
                   {/* Actions */}
                   <div className="space-y-2">
-                    <Link href={`/explore?q=${encodeURIComponent(selectedDesk.city)}`}>
-                      <Button variant="obsidian" className="w-full rounded-full text-xs">
-                        View Items in This Terminal Desk
+                    <Link href="/findnet/desk">
+                      <Button variant="obsidian" className="w-full rounded-full text-xs gap-1.5 font-bold">
+                        <Building2 className="h-3.5 w-3.5 text-emerald-400" />
+                        <span>Launch Staff Terminal for {selectedDesk.terminalCode}</span>
                       </Button>
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => setShowApplyModal(true)}
-                      className="w-full text-center text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors py-1"
-                    >
-                      Request Staff Clearance for this Node
-                    </button>
+                    <Link href={`/explore?q=${encodeURIComponent(selectedDesk.city)}`}>
+                      <Button variant="outline" className="w-full rounded-full text-xs">
+                        View Public Items in This City Feed
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               )}

@@ -42,5 +42,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/profile/:path*", "/admin/:path*", "/findnet/desk/:path*"],
+  matcher: ["/profile/:path*", "/admin/:path*"],
 };

@@ -51,6 +51,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/findnet/desk" className="hover:text-white transition-colors">
+                  Staff Terminal
+                </Link>
+              </li>
+              <li>
                 <Link href="/how-it-works#lostpath" className="hover:text-white transition-colors">
                   LOSTPATH Corridors
                 </Link>
@@ -67,6 +72,11 @@ export function Footer() {
               <li>
                 <Link href="/safety" className="hover:text-white transition-colors">
                   Verification Process
+                </Link>
+              </li>
+              <li>
+                <Link href="/authority" className="hover:text-white transition-colors">
+                  Authority Terminal
                 </Link>
               </li>
               <li>
