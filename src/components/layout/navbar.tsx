@@ -247,6 +247,18 @@ export function Navbar() {
                   </Link>
                 );
               })}
+              <Link
+                href="/findnet/org"
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
+                  pathname === "/findnet/org"
+                    ? "bg-indigo-50 text-indigo-700 font-semibold"
+                    : "text-slate-700 hover:bg-slate-50"
+                )}
+              >
+                <Building2 className="h-4 w-4 text-indigo-600" />
+                <span>Partner Hub Portal</span>
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">

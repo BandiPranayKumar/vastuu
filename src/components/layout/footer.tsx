@@ -51,6 +51,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/findnet/org" className="hover:text-white transition-colors">
+                  Partner Hub Portal
+                </Link>
+              </li>
+              <li>
                 <Link href="/findnet/desk" className="hover:text-white transition-colors">
                   Staff Terminal
                 </Link>
