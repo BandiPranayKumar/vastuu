@@ -17,7 +17,3 @@ services:
         value: production
       - key: NEXTAUTH_SECRET
         generateValue: true
-      - key: NEXTAUTH_URL
-        sync: false
-      - key: DATABASE_URL
-        sync: false

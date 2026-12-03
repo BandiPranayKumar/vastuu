@@ -5,6 +5,10 @@ import { Role } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { findLocalUserByEmail } from "@/lib/auth-store";
 
+if (!process.env.NEXTAUTH_URL && process.env.RENDER_EXTERNAL_URL) {
+  process.env.NEXTAUTH_URL = process.env.RENDER_EXTERNAL_URL;
+}
+
 // Pre-seeded demo user profiles for instant role-based testing
 export const DEMO_ACCOUNTS = [
   {
