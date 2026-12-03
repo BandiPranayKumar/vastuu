@@ -84,7 +84,7 @@ export default function ReportFoundPage() {
     condition: "Intact / Good Condition",
     description: "",
 
-    state: "Delhi",
+    state: "Delhi (NCT)",
     city: "",
     approxLocation: "",
 
@@ -172,8 +172,8 @@ export default function ReportFoundPage() {
       }
 
       setSuccessReport({
-        referenceCode: data.data?.referenceCode || `FR-${Math.floor(10000 + Math.random() * 90000)}`,
-        reportId: data.data?.id || "fr-new",
+        referenceCode: data.referenceCode || data.data?.referenceCode || `FR-${Math.floor(10000 + Math.random() * 90000)}`,
+        reportId: data.reportId || data.data?.id || "fr-new",
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
@@ -279,15 +279,20 @@ export default function ReportFoundPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-                <Link href="/matches">
+                <Link href={`/explore/${successReport.reportId}`}>
                   <Button variant="obsidian" className="rounded-full px-6 text-xs gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-                    <span>View AI Match Candidates →</span>
+                    <span>Inspect My Report →</span>
                   </Button>
                 </Link>
                 <Link href="/explore">
                   <Button variant="outline" className="rounded-full px-6 text-xs">
-                    View Registry
+                    View All-India Registry
+                  </Button>
+                </Link>
+                <Link href="/matches">
+                  <Button variant="outline" className="rounded-full px-6 text-xs gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>View AI Match Candidates</span>
                   </Button>
                 </Link>
               </div>

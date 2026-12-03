@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -55,16 +56,69 @@ import {
   getEmergencyBroadcasts,
 } from "@/lib/admin";
 import { ALL_INDIAN_REGIONS } from "@/lib/constants";
+import { PublicReportItem, SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
+
+interface AdminReportRow extends PublicReportItem {
+  reportedByName?: string;
+  reportedByEmail?: string;
+  referenceCode?: string;
+}
 
 export default function AdminCommandCentrePage() {
-  const [activeTab, setActiveTab] = useState<"telemetry" | "moderation" | "users" | "audit" | "broadcasts">("telemetry");
+  const { data: session } = useSession();
+  const [activeTab, setActiveTab] = useState<"telemetry" | "reports" | "moderation" | "users" | "audit" | "broadcasts">("telemetry");
 
   // Live State
   const [telemetry, setTelemetry] = useState<SystemTelemetry>(getSystemTelemetry());
+  const [liveReports, setLiveReports] = useState<AdminReportRow[]>(SEED_PAN_INDIA_REPORTS);
+  const [reportTypeFilter, setReportTypeFilter] = useState<"ALL" | "LOST" | "FOUND">("ALL");
+  const [reportSearch, setReportSearch] = useState("");
   const [moderationQueue, setModerationQueue] = useState<ModerationItem[]>(getModerationQueue());
   const [users, setUsers] = useState<ManagedUser[]>(getManagedUsers());
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(getAuditLogs());
   const [broadcasts, setBroadcasts] = useState<EmergencyBroadcast[]>(getEmergencyBroadcasts());
+
+  useEffect(() => {
+    fetch("/api/admin")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success) {
+          if (data.telemetry) setTelemetry(data.telemetry);
+          if (Array.isArray(data.moderation)) setModerationQueue(data.moderation);
+          if (Array.isArray(data.users)) setUsers(data.users);
+          if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
+          if (Array.isArray(data.broadcasts)) setBroadcasts(data.broadcasts);
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/reports?sortBy=newest&limit=100")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.reports)) {
+          setLiveReports(data.reports);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const filteredLiveReports = useMemo(() => {
+    return liveReports.filter((r) => {
+      if (reportTypeFilter !== "ALL" && r.type !== reportTypeFilter) return false;
+      if (reportSearch.trim()) {
+        const q = reportSearch.toLowerCase();
+        return (
+          r.title.toLowerCase().includes(q) ||
+          r.city.toLowerCase().includes(q) ||
+          r.state.toLowerCase().includes(q) ||
+          (r.reportedByName || "").toLowerCase().includes(q) ||
+          (r.reportedByEmail || "").toLowerCase().includes(q) ||
+          r.id.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [liveReports, reportTypeFilter, reportSearch]);
 
   // Filters & Search
   const [modFilter, setModFilter] = useState<string>("ALL");
@@ -362,6 +416,17 @@ export default function AdminCommandCentrePage() {
               Live Telemetry &amp; Health
             </button>
             <button
+              onClick={() => setActiveTab("reports")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                activeTab === "reports"
+                  ? "bg-white text-slate-950 shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Database className="h-3.5 w-3.5 text-indigo-600" />
+              All Live Reports ({liveReports.length})
+            </button>
+            <button
               onClick={() => setActiveTab("moderation")}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                 activeTab === "moderation"
@@ -409,7 +474,16 @@ export default function AdminCommandCentrePage() {
 
           <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
             <Lock className="h-3.5 w-3.5 text-indigo-600" />
-            Superadmin Access Active
+            {session?.user ? (
+              <span>
+                Signed in: <strong className="text-slate-900">{session.user.name}</strong> (
+                {(session.user as unknown as { role?: string }).role || "USER"})
+              </span>
+            ) : (
+              <Link href="/auth/login?callbackUrl=/admin" className="text-indigo-600 font-semibold hover:underline">
+                Sign in as Admin →
+              </Link>
+            )}
           </div>
         </div>
 
@@ -611,6 +685,107 @@ export default function AdminCommandCentrePage() {
                   Generate DPDPA Compliance Pack
                 </Button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 1B: ALL LIVE REPORTS FEED */}
+        {/* ============================================================== */}
+        {activeTab === "reports" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+              <div className="flex items-center gap-2">
+                {(["ALL", "LOST", "FOUND"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setReportTypeFilter(t)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                      reportTypeFilter === t
+                        ? "bg-slate-950 text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    {t === "ALL" ? `All (${liveReports.length})` : t}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                <input
+                  type="text"
+                  value={reportSearch}
+                  onChange={(e) => setReportSearch(e.target.value)}
+                  placeholder="Search title, city, ID, reporter..."
+                  className="w-full h-9 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {filteredLiveReports.map((rep) => (
+                <div
+                  key={rep.id}
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                          rep.type === "LOST"
+                            ? "bg-rose-600 text-white"
+                            : "bg-emerald-600 text-white"
+                        }`}
+                      >
+                        {rep.type}
+                      </span>
+                      <span className="text-xs font-mono text-slate-500">
+                        #{(rep.referenceCode || rep.id).toUpperCase()}
+                      </span>
+                      <Badge variant="outline" className="text-[10px]">
+                        {rep.categoryLabel || rep.category}
+                      </Badge>
+                      {(rep.id.startsWith("lr-") || rep.id.startsWith("fr-")) && (
+                        <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                          User Submitted
+                        </span>
+                      )}
+                    </div>
+
+                    <h4 className="text-sm sm:text-base font-bold text-slate-950">
+                      {rep.title}
+                    </h4>
+                    <p className="text-xs text-slate-600 line-clamp-1">{rep.description}</p>
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-0.5">
+                      <span className="flex items-center gap-1 font-medium text-slate-700">
+                        <MapPin className="h-3 w-3 text-indigo-500" />
+                        {rep.city}, {rep.state} · {rep.approxLocation}
+                      </span>
+                      {rep.reportedByName && (
+                        <span>
+                          · Reporter: <strong>{rep.reportedByName}</strong>
+                          {rep.reportedByEmail ? ` (${rep.reportedByEmail})` : ""}
+                        </span>
+                      )}
+                      <span>
+                        · {new Date(rep.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link href={`/explore/${rep.id}`}>
+                      <Button variant="outline" size="sm" className="rounded-xl text-xs gap-1.5">
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Inspect</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

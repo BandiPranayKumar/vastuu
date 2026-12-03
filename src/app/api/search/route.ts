@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { searchRegistry } from "@/lib/registry";
+import { searchRegistry } from "@/lib/registry-server";
 import { POPULAR_CORRIDORS, PAN_INDIA_TRANSIT_HUBS } from "@/lib/geo-corridor";
 
 export const dynamic = "force-dynamic";

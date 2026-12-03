@@ -3,9 +3,47 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
-import { searchRegistry } from "@/lib/registry";
+import { SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
+import { searchRegistry, findReportById } from "@/lib/registry-server";
+import {
+  saveLocalReport,
+  getLocalReports,
+  getDefaultCategoryImage,
+} from "@/lib/report-store";
+import { PAN_INDIA_TRANSIT_HUBS } from "@/lib/geo-corridor";
 
 export const dynamic = "force-dynamic";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  electronics: "Electronics & Gadgets",
+  mobiles: "Smartphone & Tablet",
+  bags: "Bags & Luggage",
+  "luggage-travel": "Luggage & Travel Bags",
+  wallets: "Wallet & Cards",
+  "bags-wallets": "Bags, Wallets & Backpacks",
+  watches: "Watch & Jewellery",
+  "jewellery-watches": "Watches & Jewellery",
+  documents: "ID & Documents",
+  "documents-ids": "Government IDs & Documents",
+  keys: "Keys & Tokens",
+  "keys-cards": "Keys & Access Cards",
+  "eyewear-opticals": "Glasses & Sunglasses",
+  other: "Other Valuables",
+};
+
+function inferCoordinates(city?: string, state?: string): { latitude: number; longitude: number } {
+  const c = (city || "").toLowerCase().trim();
+  const s = (state || "").toLowerCase().trim();
+  const hub = Object.values(PAN_INDIA_TRANSIT_HUBS).find(
+    (h) =>
+      (c && h.city?.toLowerCase().includes(c)) ||
+      (s && h.state?.toLowerCase().includes(s))
+  );
+  if (hub) {
+    return { latitude: hub.latitude, longitude: hub.longitude };
+  }
+  return { latitude: 20.5937, longitude: 78.9629 };
+}
 
 export async function POST(request: Request) {
   try {
@@ -44,6 +82,8 @@ export async function POST(request: Request) {
     const prefix = type === "LOST" ? "LR" : "FR";
     const randomSuffix = Math.floor(10000 + Math.random() * 90000);
     const referenceCode = `${prefix}-${randomSuffix}`;
+    const reportId = referenceCode.toLowerCase();
+    const nowIso = new Date().toISOString();
 
     // Cryptographic hash of serial number (if provided) for double-blind matching
     let serialNumberHash: string | null = null;
@@ -54,46 +94,87 @@ export async function POST(request: Request) {
         .digest("hex");
     }
 
+    const sessionUser = session?.user as unknown as {
+      id?: string;
+      email?: string | null;
+      name?: string | null;
+    } | undefined;
+    const userId = sessionUser?.id || "usr-citizen-1";
+    const userEmail = sessionUser?.email?.toLowerCase().trim() || undefined;
+    const userName = sessionUser?.name || "VASTUU Citizen";
+
+    const coords =
+      latitude && longitude
+        ? { latitude: parseFloat(latitude), longitude: parseFloat(longitude) }
+        : inferCoordinates(city, state);
+
     // Attempt to persist in Database via Prisma if configured
     let savedReport = null;
     if (process.env.DATABASE_URL) {
       try {
-        const userId = (session?.user as unknown as { id?: string })?.id || "usr-citizen-1";
-
         savedReport = await prisma.report.create({
-        data: {
-          id: referenceCode.toLowerCase(),
-          userId,
-          type: type === "LOST" ? "LOST" : "FOUND",
-          title: title.trim(),
-          category,
-          description: description?.trim() || "",
-          brand: brand?.trim() || null,
-          color: color?.trim() || null,
-          modelName: modelName?.trim() || null,
-          serialNumberHash,
-          country: "India",
-          state,
-          city: city?.trim() || null,
-          district: district?.trim() || null,
-          approxLocation: approxLocation.trim(),
-          sensitiveLocation: sensitiveLocation?.trim() || null,
-          latitude: latitude ? parseFloat(latitude) : null,
-          longitude: longitude ? parseFloat(longitude) : null,
-          eventDate: eventDate ? new Date(eventDate) : new Date(),
-          eventTime: eventTime || null,
-        },
-      });
+          data: {
+            id: reportId,
+            userId,
+            type: type === "LOST" ? "LOST" : "FOUND",
+            title: title.trim(),
+            category,
+            description: description?.trim() || "",
+            brand: brand?.trim() || null,
+            color: color?.trim() || null,
+            modelName: modelName?.trim() || null,
+            serialNumberHash,
+            country: "India",
+            state,
+            city: city?.trim() || null,
+            district: district?.trim() || null,
+            approxLocation: approxLocation.trim(),
+            sensitiveLocation: sensitiveLocation?.trim() || null,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            eventDate: eventDate ? new Date(eventDate) : new Date(),
+            eventTime: eventTime || null,
+          },
+        });
       } catch {
-        // Gracefully continue in preview mode if DB is disconnected
+        // Gracefully continue in local store mode if DB fails
       }
+    }
+
+    // Always persist in shared local report store when DB is inactive (or as instant local cache)
+    if (!savedReport) {
+      saveLocalReport({
+        id: reportId,
+        referenceCode,
+        type: type === "LOST" ? "LOST" : "FOUND",
+        title: title.trim(),
+        category,
+        categoryLabel: CATEGORY_LABELS[category] || category,
+        description: description?.trim() || `${type === "LOST" ? "Lost" : "Found"} ${title.trim()} reported near ${approxLocation.trim()}.`,
+        brand: brand?.trim() || null,
+        modelName: modelName?.trim() || null,
+        color: color || null,
+        state,
+        city: city?.trim() || state,
+        approxLocation: approxLocation.trim(),
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        eventDate: eventDate ? new Date(eventDate).toISOString() : nowIso,
+        createdAt: nowIso,
+        status: "ACTIVE",
+        imageUrl: getDefaultCategoryImage(category),
+        reportedByUserId: userId,
+        reportedByEmail: userEmail,
+        reportedByName: userName,
+        serialNumberHash,
+      });
     }
 
     return NextResponse.json(
       {
         success: true,
         referenceCode,
-        reportId: savedReport?.id || referenceCode.toLowerCase(),
+        reportId: savedReport?.id || reportId,
         message: `${type === "LOST" ? "Lost report" : "Found report"} registered successfully in the Pan-India network.`,
         simulatedMatch: {
           matchDetected: true,
@@ -115,6 +196,47 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    const mine = searchParams.get("mine") === "true";
+
+    // Single report lookup (used by /explore/[id] for newly created reports)
+    if (id) {
+      const report = await findReportById(id);
+      if (!report) {
+        return NextResponse.json({ success: false, error: "Report not found." }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, report });
+    }
+
+    // Authenticated user's own reports (used by /profile)
+    if (mine) {
+      const session = await getServerSession(authOptions);
+      if (!session?.user) {
+        return NextResponse.json({ success: true, reports: [], totalCount: 0 });
+      }
+      const sessionUser = session.user as unknown as { id?: string; email?: string | null };
+      const uid = sessionUser.id;
+      const uemail = sessionUser.email?.toLowerCase().trim();
+
+      const userReports = getLocalReports().filter(
+        (r) =>
+          (uid && r.reportedByUserId === uid) ||
+          (uemail && r.reportedByEmail?.toLowerCase().trim() === uemail)
+      );
+
+      // Include seeded sample only for the pre-seeded demo citizen account
+      const reports =
+        uemail === "user@vastuu.in"
+          ? [...userReports, SEED_PAN_INDIA_REPORTS[0]]
+          : userReports;
+
+      return NextResponse.json({
+        success: true,
+        reports,
+        totalCount: reports.length,
+      });
+    }
+
     const q = searchParams.get("q") || undefined;
     const type = (searchParams.get("type") as "ALL" | "LOST" | "FOUND") || "ALL";
     const category = searchParams.get("category") || "ALL";

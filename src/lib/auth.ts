@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { Role } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
+import { findLocalUserByEmail } from "@/lib/auth-store";
 
 // Pre-seeded demo user profiles for instant role-based testing
 export const DEMO_ACCOUNTS = [
@@ -107,36 +108,61 @@ export const authOptions: NextAuthOptions = {
           }
         }
 
-        // 2. Check Database via Prisma if available
-        try {
-          const dbUser = await prisma.user.findUnique({
-            where: { email: normalizedEmail },
-            include: { profile: true },
-          });
+        // 2. Check Database via Prisma if DATABASE_URL is configured
+        if (process.env.DATABASE_URL) {
+          try {
+            const dbUser = await prisma.user.findUnique({
+              where: { email: normalizedEmail },
+              include: { profile: true },
+            });
 
-          if (dbUser && dbUser.passwordHash) {
-            const passwordValid = await bcrypt.compare(
-              credentials.password,
-              dbUser.passwordHash
-            );
+            if (dbUser && dbUser.passwordHash) {
+              const passwordValid = await bcrypt.compare(
+                credentials.password,
+                dbUser.passwordHash
+              );
 
-            if (passwordValid) {
-              return {
-                id: dbUser.id,
-                email: dbUser.email,
-                name: dbUser.name || "VASTUU Citizen",
-                role: (dbUser.role as Role) || "USER",
-                phone: dbUser.phone || undefined,
-                city: dbUser.profile?.city || undefined,
-                state: dbUser.profile?.state || undefined,
-              };
+              if (passwordValid) {
+                return {
+                  id: dbUser.id,
+                  email: dbUser.email,
+                  name: dbUser.name || "VASTUU Citizen",
+                  role: (dbUser.role as Role) || "USER",
+                  phone: dbUser.phone || undefined,
+                  city: dbUser.profile?.city || undefined,
+                  state: dbUser.profile?.state || undefined,
+                };
+              }
             }
+          } catch {
+            // Gracefully continue if database connection is pending
           }
-        } catch {
-          // Gracefully continue if database connection is pending
         }
 
-        throw new Error("Invalid email or password. Please check your credentials and try again.");
+        // 3. Check local fallback auth store (accounts registered when DB is offline)
+        const localUser = findLocalUserByEmail(normalizedEmail);
+        if (localUser && localUser.passwordHash) {
+          const passwordValid = await bcrypt.compare(
+            credentials.password,
+            localUser.passwordHash
+          );
+
+          if (passwordValid) {
+            return {
+              id: localUser.id,
+              email: localUser.email,
+              name: localUser.name || "VASTUU Citizen",
+              role: localUser.role || "USER",
+              phone: localUser.phone,
+              city: localUser.city,
+              state: localUser.state,
+            };
+          } else {
+            throw new Error("Incorrect password for this account. Please check your password and try again.");
+          }
+        }
+
+        throw new Error("No account found with this email address. Please create an account first or check for typos.");
       },
     }),
   ],

@@ -219,7 +219,7 @@ export default function PrivacyPage() {
               </p>
             </div>
 
-            <Link href="/contact">
+            <Link href="/contact">                                                               
               <button
                 type="button"
                 className="rounded-full bg-white text-slate-950 hover:bg-slate-100 px-6 py-3 text-xs font-bold tracking-wide shadow-md hover:scale-105 active:scale-95 transition-all shrink-0"

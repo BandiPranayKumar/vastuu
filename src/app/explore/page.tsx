@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import Image from "next/image";
 import { FadeIn, StaggerGrid, StaggerItem, EASE_PREMIUM } from "@/components/common/motion-primitives";
 import {
   Search,
@@ -443,20 +444,36 @@ function ExploreContent() {
                       className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all hover:border-indigo-300"
                     >
                       {/* Top Visual Banner */}
-                      <div
-                        className={`relative h-40 flex items-center justify-center p-4 ${
-                          item.type === "LOST"
-                            ? "bg-gradient-to-br from-rose-50 via-orange-50/40 to-slate-50"
-                            : "bg-gradient-to-br from-emerald-50 via-teal-50/40 to-slate-50"
-                        }`}
-                      >
-                        <div className="h-16 w-16 rounded-2xl bg-white shadow-sm border border-slate-200/70 flex items-center justify-center group-hover:scale-105 transition-transform">
-                          <IconComp
-                            className={`h-8 w-8 ${
-                              item.type === "LOST" ? "text-rose-600" : "text-emerald-600"
-                            }`}
+                      <div className="relative h-40 overflow-hidden">
+                        {item.imageUrl ? (
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.title}
+                            fill
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                           />
-                        </div>
+                        ) : (
+                          <div
+                            className={`h-full w-full flex items-center justify-center p-4 ${
+                              item.type === "LOST"
+                                ? "bg-gradient-to-br from-rose-50 via-orange-50/40 to-slate-50"
+                                : "bg-gradient-to-br from-emerald-50 via-teal-50/40 to-slate-50"
+                            }`}
+                          >
+                            <div className="h-16 w-16 rounded-2xl bg-white shadow-sm border border-slate-200/70 flex items-center justify-center group-hover:scale-105 transition-transform">
+                              <IconComp
+                                className={`h-8 w-8 ${
+                                  item.type === "LOST" ? "text-rose-600" : "text-emerald-600"
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        )}
+                        {/* Gradient overlay for readability of badges over photo */}
+                        {item.imageUrl && (
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10 pointer-events-none" />
+                        )}
 
                         {/* Status pill */}
                         <div

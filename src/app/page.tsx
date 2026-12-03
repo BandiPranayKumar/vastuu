@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,7 @@ const RECENT_ITEMS = [
     icon: Smartphone,
     desc: "Black carbon-fiber body in a grey neoprene sleeve with charger.",
     color: "slate",
+    imageUrl: "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80",
   },
   {
     id: "item-2",
@@ -91,6 +93,7 @@ const RECENT_ITEMS = [
     icon: Smartphone,
     desc: "Found on charging counter. Clear case with transit sticker.",
     color: "emerald",
+    imageUrl: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&q=80",
   },
   {
     id: "item-3",
@@ -103,6 +106,7 @@ const RECENT_ITEMS = [
     icon: Watch,
     desc: "Silver link metal bracelet, navy blue dial, slight scratch on bezel.",
     color: "slate",
+    imageUrl: "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?w=400&q=80",
   },
   {
     id: "item-4",
@@ -115,6 +119,7 @@ const RECENT_ITEMS = [
     icon: Luggage,
     desc: "Forest green and charcoal backpack with rain cover attached.",
     color: "emerald",
+    imageUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80",
   },
 ];
 
@@ -148,6 +153,51 @@ export default function HomePage() {
   const [itemFilter, setItemFilter] = useState<"ALL" | "LOST" | "FOUND">("ALL");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
+  const [recentFeed, setRecentFeed] = useState(RECENT_ITEMS);
+
+  useEffect(() => {
+    fetch("/api/reports?sortBy=newest&limit=8")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.reports) && data.reports.length > 0) {
+          const mapped = data.reports.map((r: {
+            id: string;
+            type: "LOST" | "FOUND";
+            title: string;
+            categoryLabel?: string;
+            category: string;
+            city: string;
+            approxLocation: string;
+            createdAt: string;
+            description: string;
+            imageUrl?: string | null;
+          }) => ({
+            id: r.id,
+            type: r.type,
+            title: r.title,
+            category: r.categoryLabel || r.category,
+            city: r.city,
+            zone: r.approxLocation,
+            date: new Date(r.createdAt).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+            }),
+            icon: r.category.includes("watch")
+              ? Watch
+              : r.category.includes("bag") || r.category.includes("luggage")
+              ? Luggage
+              : Smartphone,
+            desc: r.description,
+            color: r.type === "FOUND" ? "emerald" : "slate",
+            imageUrl: r.imageUrl || "",
+          }));
+          setRecentFeed(mapped);
+        }
+      })
+      .catch(() => {
+        // Keep static RECENT_ITEMS fallback
+      });
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,10 +207,12 @@ export default function HomePage() {
     router.push(`/explore?${p.toString()}`);
   };
 
-  const filteredItems = RECENT_ITEMS.filter((item) => {
-    if (itemFilter === "ALL") return true;
-    return item.type === itemFilter;
-  });
+  const filteredItems = recentFeed
+    .filter((item) => {
+      if (itemFilter === "ALL") return true;
+      return item.type === itemFilter;
+    })
+    .slice(0, 4);
 
   return (
     <div className="bg-white overflow-x-hidden">
@@ -513,10 +565,22 @@ export default function HomePage() {
                     </div>
 
                     {/* Visual Thumbnail Box */}
-                    <div className="mb-4 flex h-36 w-full items-center justify-center rounded-xl bg-gradient-to-tr from-slate-50 to-slate-100/80 border border-slate-100 group-hover:from-indigo-50/50 group-hover:to-purple-50/50 transition-colors">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm border border-slate-200/60 group-hover:scale-105 transition-transform">
-                        <IconComp className="h-7 w-7 text-indigo-600" />
-                      </div>
+                    <div className="mb-4 relative h-36 w-full overflow-hidden rounded-xl border border-slate-100">
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.title}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center bg-gradient-to-tr from-slate-50 to-slate-100/80 group-hover:from-indigo-50/50 group-hover:to-purple-50/50 transition-colors">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm border border-slate-200/60 group-hover:scale-105 transition-transform">
+                            <IconComp className="h-7 w-7 text-indigo-600" />
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Title & Desc */}
@@ -541,7 +605,7 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <Link href={`/explore?q=${encodeURIComponent(item.title)}`}>
+                    <Link href={`/explore/${item.id}`}>
                       <button
                         type="button"
                         className="w-full mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 py-2 text-xs font-semibold text-slate-800 transition-colors"

@@ -39,3 +39,7 @@ next-env.d.ts
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local fallback auth & report preview stores
+.vastuu-local-users.json
+.vastuu-local-reports.json

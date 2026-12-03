@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { FadeIn, StaggerGrid, StaggerItem } from "@/components/common/motion-primitives";
@@ -25,10 +25,30 @@ import {
 } from "lucide-react";
 import { ROLES, Role, isInstitutional } from "@/lib/roles";
 import { SHOWCASE_MATCH_PAIRS } from "@/lib/ai-matcher";
+import { PublicReportItem } from "@/lib/registry";
 
 export default function ProfilePage() {
   const { data: session, status } = useSession();
   const [activeTab, setActiveTab] = useState<"reports" | "matches" | "claims" | "roles">("reports");
+  const [myReports, setMyReports] = useState<PublicReportItem[]>([]);
+  const [loadingReports, setLoadingReports] = useState(true);
+
+  useEffect(() => {
+    if (!session?.user) {
+      setLoadingReports(false);
+      return;
+    }
+    setLoadingReports(true);
+    fetch("/api/reports?mine=true")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.reports)) {
+          setMyReports(data.reports);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingReports(false));
+  }, [session?.user]);
 
   if (status === "loading") {
     return (
@@ -82,6 +102,9 @@ export default function ProfilePage() {
   const userCity = (session.user as unknown as { city?: string }).city || "Hyderabad";
   const userState = (session.user as unknown as { state?: string }).state || "Telangana";
 
+  const myLostCount = myReports.filter((r) => r.type === "LOST").length;
+  const myFoundCount = myReports.filter((r) => r.type === "FOUND").length;
+
   return (
     <div className="min-h-screen bg-slate-50/50 py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
@@ -121,6 +144,15 @@ export default function ProfilePage() {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-2.5">
+                {userRole === "PLATFORM_ADMIN" && (
+                  <Link href="/admin">
+                    <Button size="sm" className="rounded-full gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Admin Command Centre</span>
+                    </Button>
+                  </Link>
+                )}
+
                 <Link href="/reports/lost">
                   <Button size="sm" variant="obsidian" className="rounded-full gap-1.5">
                     <Plus className="h-3.5 w-3.5" />
@@ -159,19 +191,25 @@ export default function ProfilePage() {
                 <span className="text-[11px] font-semibold text-slate-400 block uppercase">
                   My Lost Reports
                 </span>
-                <span className="text-xl font-extrabold text-slate-950 mt-0.5 block">1</span>
+                <span className="text-xl font-extrabold text-slate-950 mt-0.5 block">
+                  {myLostCount}
+                </span>
               </div>
               <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-100">
                 <span className="text-[11px] font-semibold text-slate-400 block uppercase">
                   My Found Reports
                 </span>
-                <span className="text-xl font-extrabold text-slate-950 mt-0.5 block">0</span>
+                <span className="text-xl font-extrabold text-slate-950 mt-0.5 block">
+                  {myFoundCount}
+                </span>
               </div>
               <div className="rounded-xl bg-indigo-50/50 p-3.5 border border-indigo-100/60">
                 <span className="text-[11px] font-semibold text-indigo-700 block uppercase">
                   AI Match Candidates
                 </span>
-                <span className="text-xl font-extrabold text-indigo-900 mt-0.5 block">1 Active</span>
+                <span className="text-xl font-extrabold text-indigo-900 mt-0.5 block">
+                  {SHOWCASE_MATCH_PAIRS.length} Active
+                </span>
               </div>
               <div className="rounded-xl bg-emerald-50/50 p-3.5 border border-emerald-100/60">
                 <span className="text-[11px] font-semibold text-emerald-700 block uppercase">
@@ -187,9 +225,9 @@ export default function ProfilePage() {
         </FadeIn>
 
         {/* Dashboard Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
           {[
-            { id: "reports", label: "My Reports (1)", icon: PackageSearch },
+            { id: "reports", label: `My Reports (${myReports.length})`, icon: PackageSearch },
             { id: "matches", label: `AI Matches (${SHOWCASE_MATCH_PAIRS.length})`, icon: Sparkles },
             { id: "claims", label: "Verification Claims (0)", icon: FileCheck2 },
             { id: "roles", label: "Role Privileges", icon: Building2 },
@@ -198,7 +236,7 @@ export default function ProfilePage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? "bg-slate-950 text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
@@ -213,44 +251,91 @@ export default function ProfilePage() {
         {/* Tab 1: My Reports */}
         {activeTab === "reports" && (
           <FadeIn className="space-y-4">
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-rose-50 text-rose-700 border border-rose-200/60 px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                    LOST
-                  </span>
-                  <span className="text-xs text-slate-400">REF #LR-9481</span>
+            {loadingReports ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+                Loading your submitted reports...
+              </div>
+            ) : myReports.length > 0 ? (
+              myReports.map((rep) => (
+                <div
+                  key={rep.id}
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase border ${
+                          rep.type === "LOST"
+                            ? "bg-rose-50 text-rose-700 border-rose-200/60"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                        }`}
+                      >
+                        {rep.type}
+                      </span>
+                      <span className="text-xs font-mono text-slate-400">
+                        REF #{rep.id.toUpperCase()}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-950">{rep.title}</h3>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-indigo-500" />
+                        {rep.city}, {rep.state} · {rep.approxLocation}
+                      </span>
+                      <span>·</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        {new Date(rep.createdAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-full bg-amber-50 text-amber-700 border border-amber-200/60 px-3 py-1 text-xs font-semibold flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" />
+                      Scanning Pan-India
+                    </span>
+
+                    <Link href={`/explore/${rep.id}`}>
+                      <Button variant="outline" size="sm">
+                        <span>Inspect</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
-                <h3 className="text-base font-bold text-slate-950">
-                  Black Dell XPS 15 Laptop
-                </h3>
-                <div className="flex items-center gap-3 text-xs text-slate-500">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5 text-indigo-500" />
-                    Hyderabad · Begumpet Airport Corridor
-                  </span>
-                  <span>·</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
-                    Reported 2 hrs ago
-                  </span>
+              ))
+            ) : (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-4">
+                <PackageSearch className="mx-auto h-8 w-8 text-slate-400" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-slate-950">
+                    No Reports Filed Under Your Account Yet
+                  </h3>
+                  <p className="text-xs text-slate-500 max-w-md mx-auto">
+                    Any lost or found item you submit while signed in will appear right here and on the Pan-India discovery feed.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <Link href="/reports/lost">
+                    <Button size="sm" variant="obsidian" className="rounded-full gap-1.5">
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Report Lost Item</span>
+                    </Button>
+                  </Link>
+                  <Link href="/reports/found">
+                    <Button size="sm" variant="outline" className="rounded-full gap-1.5">
+                      <HandHeart className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>Report Found Item</span>
+                    </Button>
+                  </Link>
                 </div>
               </div>
-
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-amber-50 text-amber-700 border border-amber-200/60 px-3 py-1 text-xs font-semibold flex items-center gap-1">
-                  <Sparkles className="h-3 w-3" />
-                  AI Candidate Detected
-                </span>
-
-                <Link href="/explore/item-1">
-                  <Button variant="outline" size="sm">
-                    <span>Inspect</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
+            )}
           </FadeIn>
         )}
 

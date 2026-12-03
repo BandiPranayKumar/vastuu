@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { searchRegistry, SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
+import { SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
+import { searchRegistry } from "@/lib/registry-server";
 import {
   evaluateMatchPair,
   findMatchesForReport,

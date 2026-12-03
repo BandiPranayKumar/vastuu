@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -224,6 +225,18 @@ export default function MatchesPage() {
                           </span>
                         </div>
 
+                        {pair.lostReport.imageUrl && (
+                          <div className="relative h-36 w-full overflow-hidden rounded-xl border border-rose-100 bg-white">
+                            <Image
+                              src={pair.lostReport.imageUrl}
+                              alt={pair.lostReport.title}
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                            />
+                          </div>
+                        )}
+
                         <div>
                           <h3 className="text-base font-bold text-slate-950">
                             {pair.lostReport.title}
@@ -258,6 +271,18 @@ export default function MatchesPage() {
                             ID: {pair.foundReport.id}
                           </span>
                         </div>
+
+                        {pair.foundReport.imageUrl && (
+                          <div className="relative h-36 w-full overflow-hidden rounded-xl border border-emerald-100 bg-white">
+                            <Image
+                              src={pair.foundReport.imageUrl}
+                              alt={pair.foundReport.title}
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                            />
+                          </div>
+                        )}
 
                         <div>
                           <h3 className="text-base font-bold text-slate-950">

@@ -1,17 +1,6 @@
 /**
- * VASTUU Pan-India Registry & Full-Text Search Engine
- * Combines PostgreSQL Prisma queries with in-memory resilient full-text matching,
- * BM25/trigram-inspired scoring, and PostGIS transit corridor ranking.
+ * VASTUU Pan-India Registry Types & Client-Safe Seed Data
  */
-
-import { prisma } from "@/lib/prisma";
-import {
-  PAN_INDIA_TRANSIT_HUBS,
-  POPULAR_CORRIDORS,
-  calculateHaversineDistance,
-  isWithinTransitCorridor,
-} from "./geo-corridor";
-import { expandCrossLingualQuery } from "./multilingual";
 
 export interface PublicReportItem {
   id: string;
@@ -31,6 +20,7 @@ export interface PublicReportItem {
   eventDate: string;
   createdAt: string;
   status: "ACTIVE" | "POTENTIAL_MATCH" | "CLAIM_PENDING" | "RECOVERED";
+  imageUrl?: string | null;
   relevanceScore?: number;
   corridorMatch?: {
     corridorId: string;
@@ -60,6 +50,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80",
   },
   {
     id: "rep-del-02",
@@ -79,6 +70,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
     status: "POTENTIAL_MATCH",
+    imageUrl: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&q=80",
   },
   {
     id: "rep-blr-03",
@@ -98,6 +90,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?w=400&q=80",
   },
   {
     id: "rep-bom-04",
@@ -117,6 +110,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80",
   },
   {
     id: "rep-maa-05",
@@ -136,6 +130,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&q=80",
   },
   {
     id: "rep-pnq-06",
@@ -155,6 +150,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 72 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 72 * 3600 * 1000).toISOString(),
     status: "POTENTIAL_MATCH",
+    imageUrl: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=400&q=80",
   },
   {
     id: "rep-ccu-07",
@@ -174,6 +170,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://plus.unsplash.com/premium_photo-1684407617236-9baf926474ad?w=400&q=80",
   },
   {
     id: "rep-amd-08",
@@ -193,6 +190,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&q=80",
   },
   {
     id: "rep-chd-09",
@@ -212,6 +210,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&q=80",
   },
   {
     id: "rep-ker-10",
@@ -231,6 +230,7 @@ export const SEED_PAN_INDIA_REPORTS: PublicReportItem[] = [
     eventDate: new Date(Date.now() - 16 * 3600 * 1000).toISOString(),
     createdAt: new Date(Date.now() - 16 * 3600 * 1000).toISOString(),
     status: "ACTIVE",
+    imageUrl: "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400&q=80",
   },
 ];
 
@@ -246,249 +246,4 @@ export interface SearchOptions {
   radiusKm?: number;
   sortBy?: "relevance" | "newest" | "nearest";
   limit?: number;
-}
-
-/**
- * Executes a resilient, weighted full-text and geospatial search across the Pan-India registry.
- */
-export async function searchRegistry(options: SearchOptions): Promise<{
-  reports: PublicReportItem[];
-  totalCount: number;
-  appliedFilters: {
-    query?: string;
-    type: string;
-    category: string;
-    state?: string;
-    corridorName?: string;
-    sortBy: string;
-  };
-}> {
-  const {
-    q = "",
-    type = "ALL",
-    category = "ALL",
-    state = "",
-    city = "",
-    corridorId = "",
-    nearLat,
-    nearLon,
-    radiusKm = 50,
-    sortBy = "relevance",
-    limit = 50,
-  } = options;
-
-  let allItems: PublicReportItem[] = [...SEED_PAN_INDIA_REPORTS];
-
-  // Try fetching fresh items from PostgreSQL if Prisma is configured
-  if (process.env.DATABASE_URL) {
-    try {
-      const dbReports = await prisma.report.findMany({
-      where: {
-        status: { in: ["ACTIVE", "POTENTIAL_MATCH", "CLAIM_PENDING"] },
-      },
-      select: {
-        id: true,
-        type: true,
-        title: true,
-        category: true,
-        description: true,
-        brand: true,
-        color: true,
-        modelName: true,
-        state: true,
-        city: true,
-        approxLocation: true,
-        latitude: true,
-        longitude: true,
-        eventDate: true,
-        createdAt: true,
-        status: true,
-      },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
-
-    if (dbReports && dbReports.length > 0) {
-      const mappedDbItems: PublicReportItem[] = dbReports.map((r) => ({
-        id: r.id,
-        type: r.type as "LOST" | "FOUND",
-        title: r.title,
-        category: r.category,
-        categoryLabel: r.category.charAt(0).toUpperCase() + r.category.slice(1),
-        description: r.description,
-        brand: r.brand,
-        color: r.color,
-        modelName: r.modelName,
-        state: r.state,
-        city: r.city || "Pan-India",
-        approxLocation: r.approxLocation,
-        latitude: r.latitude || 20.5937,
-        longitude: r.longitude || 78.9629,
-        eventDate: r.eventDate.toISOString(),
-        createdAt: r.createdAt.toISOString(),
-        status: r.status as PublicReportItem["status"],
-      }));
-
-      // Combine DB items with seed items (deduplicating by id)
-      const existingIds = new Set(mappedDbItems.map((i) => i.id));
-      allItems = [...mappedDbItems, ...SEED_PAN_INDIA_REPORTS.filter((s) => !existingIds.has(s.id))];
-    }
-    } catch {
-      // Gracefully operate with seed registry
-    }
-  }
-
-  // Find requested corridor if specified
-  const targetCorridor = corridorId
-    ? POPULAR_CORRIDORS.find((c) => c.id === corridorId)
-    : null;
-
-  // Filter and score items
-  const scoredItems = allItems
-    .filter((item) => {
-      // 1. Type Filter
-      if (type !== "ALL" && item.type !== type) return false;
-
-      // 2. Category Filter
-      if (category !== "ALL" && item.category !== category) return false;
-
-      // 3. State Filter
-      if (state && item.state.toLowerCase() !== state.toLowerCase()) return false;
-
-      // 4. City Filter
-      if (city && item.city.toLowerCase() !== city.toLowerCase()) return false;
-
-      // 5. Corridor Filter
-      if (targetCorridor) {
-        const { inCorridor } = isWithinTransitCorridor(
-          item.latitude,
-          item.longitude,
-          targetCorridor
-        );
-        if (!inCorridor) return false;
-      }
-
-      // 6. Radius Distance Filter
-      if (nearLat !== undefined && nearLon !== undefined) {
-        const dist = calculateHaversineDistance(nearLat, nearLon, item.latitude, item.longitude);
-        if (dist > radiusKm) return false;
-      }
-
-      return true;
-    })
-    .map((item) => {
-      let score = 0;
-      let corridorMatchInfo = null;
-
-      // Check against all major corridors for bonus
-      if (targetCorridor) {
-        const { inCorridor, distanceKm } = isWithinTransitCorridor(
-          item.latitude,
-          item.longitude,
-          targetCorridor
-        );
-        if (inCorridor) {
-          corridorMatchInfo = {
-            corridorId: targetCorridor.id,
-            corridorName: targetCorridor.name,
-            distanceKm,
-          };
-          score += 25; // Bonus for corridor fit
-        }
-      } else {
-        // Auto-detect matching corridor
-        for (const c of POPULAR_CORRIDORS) {
-          const { inCorridor, distanceKm } = isWithinTransitCorridor(
-            item.latitude,
-            item.longitude,
-            c
-          );
-          if (inCorridor) {
-            corridorMatchInfo = {
-              corridorId: c.id,
-              corridorName: c.name,
-              distanceKm,
-            };
-            break;
-          }
-        }
-      }
-
-      // Distance calculation if reference location given
-      let distKm: number | undefined;
-      if (nearLat !== undefined && nearLon !== undefined) {
-        distKm = calculateHaversineDistance(nearLat, nearLon, item.latitude, item.longitude);
-      }
-
-      // Weighted Full-Text Search Scoring with Multilingual Cross-Lingual Synonyms
-      const cleanQ = q.trim().toLowerCase();
-      if (cleanQ) {
-        const expandedSynonyms = expandCrossLingualQuery(cleanQ);
-        const tokens = Array.from(new Set([...cleanQ.split(/\s+/).filter(Boolean), ...expandedSynonyms]));
-        const titleLower = item.title.toLowerCase();
-        const descLower = item.description.toLowerCase();
-        const brandLower = (item.brand || "").toLowerCase();
-        const modelLower = (item.modelName || "").toLowerCase();
-        const locLower = `${item.city} ${item.state} ${item.approxLocation}`.toLowerCase();
-
-        // Exact phrase matches
-        if (titleLower.includes(cleanQ)) score += 50;
-        if (brandLower.includes(cleanQ)) score += 35;
-        if (modelLower.includes(cleanQ)) score += 30;
-        if (descLower.includes(cleanQ)) score += 20;
-        if (locLower.includes(cleanQ)) score += 15;
-
-        // Individual token and multilingual synonym matching
-        tokens.forEach((token) => {
-          if (titleLower.includes(token)) score += 18;
-          if (brandLower.includes(token)) score += 14;
-          if (modelLower.includes(token)) score += 12;
-          if (descLower.includes(token)) score += 8;
-          if (locLower.includes(token)) score += 5;
-        });
-      } else {
-        score = 80; // Baseline score when no keyword is typed
-      }
-
-      return {
-        ...item,
-        relevanceScore: Math.min(100, Math.round(score)),
-        corridorMatch: corridorMatchInfo,
-        distanceKm: distKm,
-      };
-    })
-    // When a query is present, remove completely irrelevant matches (score == 0)
-    .filter((item) => {
-      if (q.trim()) {
-        return (item.relevanceScore || 0) > 0;
-      }
-      return true;
-    });
-
-  // Sorting
-  scoredItems.sort((a, b) => {
-    if (sortBy === "relevance") {
-      return (b.relevanceScore || 0) - (a.relevanceScore || 0);
-    }
-    if (sortBy === "newest") {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    }
-    if (sortBy === "nearest") {
-      return (a.distanceKm || 999999) - (b.distanceKm || 999999);
-    }
-    return 0;
-  });
-
-  return {
-    reports: scoredItems.slice(0, limit),
-    totalCount: scoredItems.length,
-    appliedFilters: {
-      query: q.trim() || undefined,
-      type,
-      category,
-      state: state || undefined,
-      corridorName: targetCorridor?.name,
-      sortBy,
-    },
-  };
 }

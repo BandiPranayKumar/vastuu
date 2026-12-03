@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,7 @@ const DEMO_REPORTS: Record<
     custody: string;
     matchScore: number;
     matchCandidateTitle: string;
+    imageUrl?: string | null;
   }
 > = {
   "item-1": {
@@ -59,6 +61,7 @@ const DEMO_REPORTS: Record<
     custody: "Reported by Owner · Actively Scanning Network",
     matchScore: 89,
     matchCandidateTitle: "Found Dell Laptop Sleeve at Begumpet Metro Desk",
+    imageUrl: "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80",
   },
   "item-2": {
     id: "item-2",
@@ -75,6 +78,7 @@ const DEMO_REPORTS: Record<
     custody: "FINDNET Institutional Custody · IGI Central Lost & Found",
     matchScore: 96,
     matchCandidateTitle: "Lost iPhone 15 Pro on AI-102 Flight (Delhi-Mumbai)",
+    imageUrl: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&q=80",
   },
   "item-3": {
     id: "item-3",
@@ -91,6 +95,7 @@ const DEMO_REPORTS: Record<
     custody: "Reported by Traveler · Corridor Scanning Active",
     matchScore: 92,
     matchCandidateTitle: "Found Wristwatch at KSR Bengaluru Security Desk",
+    imageUrl: "https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?w=400&q=80",
   },
   "item-4": {
     id: "item-4",
@@ -107,46 +112,113 @@ const DEMO_REPORTS: Record<
     custody: "FINDNET Central Custody · CSMT Station Master Office",
     matchScore: 94,
     matchCandidateTitle: "Lost Rucksack on Deccan Queen Express (Pune-Mumbai)",
+    imageUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80",
   },
 };
 
 export default function ReportDetailPage() {
   const params = useParams();
   const id = typeof params?.id === "string" ? params.id : "";
-  
+
   const seedItem = SEED_PAN_INDIA_REPORTS.find(
     (r) => r.id === id || r.id.toLowerCase() === id.toLowerCase()
   );
 
-  let report = DEMO_REPORTS[id];
-  if (!report && seedItem) {
-    report = {
-      id: seedItem.id,
-      type: seedItem.type,
-      title: seedItem.title,
-      category: seedItem.categoryLabel,
-      city: seedItem.city,
-      state: seedItem.state,
-      zone: seedItem.approxLocation,
-      date: new Date(seedItem.eventDate).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-      brand: seedItem.brand || "Standard Brand",
-      color: seedItem.color || "Standard Colorway",
-      desc: seedItem.description,
-      custody:
-        seedItem.type === "FOUND"
-          ? "FINDNET Verified Custody Desk"
-          : "Reported by Citizen · LOSTPATH Active",
-      matchScore: 92,
-      matchCandidateTitle: `Candidate item verified in ${seedItem.city}`,
-    };
-  }
+  const staticReport =
+    DEMO_REPORTS[id] ||
+    (seedItem
+      ? {
+          id: seedItem.id,
+          type: seedItem.type,
+          title: seedItem.title,
+          category: seedItem.categoryLabel,
+          city: seedItem.city,
+          state: seedItem.state,
+          zone: seedItem.approxLocation,
+          date: new Date(seedItem.eventDate).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+          brand: seedItem.brand || "Standard Brand",
+          color: seedItem.color || "Standard Colorway",
+          desc: seedItem.description,
+          custody:
+            seedItem.type === "FOUND"
+              ? "FINDNET Verified Custody Desk"
+              : "Reported by Citizen · LOSTPATH Active",
+          matchScore: 92,
+          matchCandidateTitle: `Candidate item verified in ${seedItem.city}`,
+          imageUrl: seedItem.imageUrl,
+        }
+      : undefined);
 
+  const [fetchedReport, setFetchedReport] = useState<typeof staticReport | undefined>(undefined);
+  const [fetching, setFetching] = useState<boolean>(!staticReport && Boolean(id));
   const [claimOpen, setClaimOpen] = useState(false);
   const [claimSubmitted, setClaimSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (staticReport || !id) {
+      setFetching(false);
+      return;
+    }
+
+    let cancelled = false;
+    setFetching(true);
+    fetch(`/api/reports?id=${encodeURIComponent(id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.success && data.report) {
+          const r = data.report;
+          setFetchedReport({
+            id: r.id,
+            type: r.type,
+            title: r.title,
+            category: r.categoryLabel || r.category,
+            city: r.city || r.state,
+            state: r.state,
+            zone: r.approxLocation,
+            date: new Date(r.eventDate || r.createdAt).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            }),
+            brand: r.brand || "Standard Brand",
+            color: r.color || "Standard Colorway",
+            desc: r.description,
+            custody:
+              r.type === "FOUND"
+                ? "FINDNET / Finder Custody Active"
+                : "Reported by Citizen · LOSTPATH Active",
+            matchScore: 92,
+            matchCandidateTitle: `Active Pan-India scan around ${r.city || r.state}`,
+            imageUrl: r.imageUrl,
+          });
+        }
+      })
+      .catch(() => {
+        // Fallback to Not Found UI
+      })
+      .finally(() => {
+        if (!cancelled) setFetching(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, staticReport]);
+
+  const report = staticReport || fetchedReport;
+
+  if (fetching) {
+    return (
+      <div className="min-h-[75vh] flex items-center justify-center bg-slate-50/50 text-sm text-slate-500">
+        Loading report dossier...
+      </div>
+    );
+  }
 
   if (!report) {
     return (
@@ -247,6 +319,20 @@ export default function ReportDetailPage() {
               </div>
             </div>
 
+            {/* Item Photo Preview */}
+            {report.imageUrl && (
+              <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100">
+                <Image
+                  src={report.imageUrl}
+                  alt={report.title}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 896px"
+                  priority
+                />
+              </div>
+            )}
+
             {/* Grid of Key Details */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
@@ -327,7 +413,9 @@ export default function ReportDetailPage() {
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-indigo-600" />
                   <h3 className="text-base font-bold text-slate-950">
-                    Double-Blind Verification Claim
+                    {report.type === "FOUND"
+                      ? "Double-Blind Verification Claim"
+                      : "Report Found Sighting / Handover"}
                   </h3>
                 </div>
                 <button
@@ -342,22 +430,36 @@ export default function ReportDetailPage() {
               {!claimSubmitted ? (
                 <div className="space-y-4 text-xs text-slate-600">
                   <p>
-                    To claim <strong>{report.title}</strong>, please provide at least one private identifying detail that only the genuine owner would know (e.g., serial number, distinctive lock code, wallpaper, internal item contents):
+                    {report.type === "FOUND" ? (
+                      <>
+                        To claim <strong>{report.title}</strong>, please provide at least one private identifying detail that only the genuine owner would know (e.g., serial number, distinctive lock code, wallpaper, internal item contents):
+                      </>
+                    ) : (
+                      <>
+                        Found <strong>{report.title}</strong>? Share where and when you spotted or secured this item (or which transit desk holds it) so the owner can coordinate safe double-blind verification:
+                      </>
+                    )}
                   </p>
 
                   <div className="space-y-1.5">
                     <label className="font-bold text-slate-800 block">
-                      Private Identifying Proof / Content Description:
+                      {report.type === "FOUND"
+                        ? "Private Identifying Proof / Content Description:"
+                        : "Found Location, Custody Desk or Verification Note:"}
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="e.g. Serial number ends in 4921, sticker on bottom left, or lock combination..."
+                      placeholder={
+                        report.type === "FOUND"
+                          ? "e.g. Serial number ends in 4921, sticker on bottom left, or lock combination..."
+                          : "e.g. Found near Gate 4 bench at 3:15 PM and deposited with station master desk..."
+                      }
                       className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                     />
                   </div>
 
                   <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500">
-                    🔒 <strong>Zero-PII Protection:</strong> Your claim details are encrypted and reviewed privately by the verified FINDNET custody officer. Phone numbers and home addresses are never shared.
+                    🔒 <strong>Zero-PII Protection:</strong> Your submission is encrypted and reviewed privately under Zero-PII rules. Phone numbers and home addresses are never exposed publicly.
                   </div>
 
                   <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -373,7 +475,9 @@ export default function ReportDetailPage() {
                       onClick={() => setClaimSubmitted(true)}
                       className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 font-semibold shadow-sm"
                     >
-                      Submit Verification Claim
+                      {report.type === "FOUND"
+                        ? "Submit Verification Claim"
+                        : "Notify Owner / Custody Desk"}
                     </button>
                   </div>
                 </div>

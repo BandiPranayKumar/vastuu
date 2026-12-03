@@ -103,6 +103,32 @@ export function Navbar() {
                   </Link>
                 );
               })}
+              {userRole === "PLATFORM_ADMIN" && (
+                <Link
+                  href="/admin"
+                  className={cn(
+                    "relative px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-full whitespace-nowrap transition-colors duration-150",
+                    pathname?.startsWith("/admin")
+                      ? "bg-indigo-50 text-indigo-700 border border-indigo-200/60"
+                      : "text-indigo-700 hover:bg-indigo-50/80"
+                  )}
+                >
+                  Admin
+                </Link>
+              )}
+              {(userRole === "FINDNET_STAFF" || userRole === "FINDNET_ADMIN") && (
+                <Link
+                  href="/findnet/desk"
+                  className={cn(
+                    "relative px-3 py-1.5 text-xs lg:text-[13px] font-bold rounded-full whitespace-nowrap transition-colors duration-150",
+                    pathname?.startsWith("/findnet/desk")
+                      ? "bg-indigo-50 text-indigo-700 border border-indigo-200/60"
+                      : "text-indigo-700 hover:bg-indigo-50/80"
+                  )}
+                >
+                  Desk
+                </Link>
+              )}
             </nav>
 
             {/* Desktop Mid Nav (Compact view for md/lg screens) */}

@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   Building2,
   HandHeart,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { INDIAN_STATES } from "@/lib/constants";
 
@@ -31,6 +33,7 @@ export default function RegisterPage() {
   const [city, setCity] = useState("");
   const [role, setRole] = useState<"USER" | "FINDER" | "FINDNET_STAFF">("USER");
   const [agreeZeroPii, setAgreeZeroPii] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +78,7 @@ export default function RegisterPage() {
       } else {
         setSuccess(true);
         setTimeout(() => {
-          router.push("/auth/login?registered=true");
+          router.push(`/auth/login?registered=true&email=${encodeURIComponent(email.trim())}`);
         }, 1800);
       }
     } catch {
@@ -204,13 +207,21 @@ export default function RegisterPage() {
                     <div className="relative flex items-center">
                       <Lock className="absolute left-3.5 h-4 w-4 text-slate-400 pointer-events-none" />
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="At least 6 characters"
-                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                        className="w-full h-11 rounded-xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 text-slate-400 hover:text-slate-600 transition-colors"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                   </div>
 

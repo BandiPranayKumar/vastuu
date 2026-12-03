@@ -14,6 +14,55 @@ import {
   UserStatus,
 } from "@/lib/admin";
 import { Role } from "@/lib/roles";
+import { getAllLocalUsers } from "@/lib/auth-store";
+import { getLocalReports } from "@/lib/report-store";
+
+function getEnrichedUsers() {
+  const baseUsers = getManagedUsers();
+  const baseEmails = new Set(baseUsers.map((u) => u.email.toLowerCase()));
+  const localReports = getLocalReports();
+
+  const localUsers = getAllLocalUsers()
+    .filter((lu) => !baseEmails.has(lu.email.toLowerCase()))
+    .map((lu) => {
+      const userReps = localReports.filter(
+        (r) =>
+          r.reportedByUserId === lu.id ||
+          r.reportedByEmail?.toLowerCase() === lu.email.toLowerCase()
+      );
+      return {
+        id: lu.id,
+        name: lu.name,
+        email: lu.email,
+        role: lu.role,
+        city: lu.city || "India",
+        state: lu.state || "Pan-India",
+        registeredAt: new Date(lu.createdAt).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+        reportsCount: userReps.length,
+        claimsCount: 0,
+        status: "ACTIVE" as UserStatus,
+        verifiedIdentity: true,
+      };
+    });
+
+  return [...localUsers, ...baseUsers];
+}
+
+function getEnrichedTelemetry() {
+  const base = getSystemTelemetry();
+  const localReports = getLocalReports();
+  const localUsers = getAllLocalUsers();
+  return {
+    ...base,
+    totalReports: base.totalReports + localReports.length,
+    activeItems: base.activeItems + localReports.length,
+    totalUsers: base.totalUsers + localUsers.length,
+  };
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,7 +70,7 @@ export async function GET(request: NextRequest) {
     const action = searchParams.get("action");
 
     if (action === "telemetry") {
-      return NextResponse.json({ success: true, telemetry: getSystemTelemetry() });
+      return NextResponse.json({ success: true, telemetry: getEnrichedTelemetry() });
     }
 
     if (action === "moderation") {
@@ -29,7 +78,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (action === "users") {
-      return NextResponse.json({ success: true, users: getManagedUsers() });
+      return NextResponse.json({ success: true, users: getEnrichedUsers() });
     }
 
     if (action === "audit") {
@@ -43,9 +92,9 @@ export async function GET(request: NextRequest) {
     // Default: full dashboard package
     return NextResponse.json({
       success: true,
-      telemetry: getSystemTelemetry(),
+      telemetry: getEnrichedTelemetry(),
       moderation: getModerationQueue(),
-      users: getManagedUsers(),
+      users: getEnrichedUsers(),
       auditLogs: getAuditLogs(),
       broadcasts: getEmergencyBroadcasts(),
     });

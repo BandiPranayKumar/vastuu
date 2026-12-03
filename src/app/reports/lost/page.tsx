@@ -194,9 +194,9 @@ export default function ReportLostPage() {
       }
 
       setSuccessResult({
-        referenceCode: data.data?.referenceCode || `LR-${Math.floor(10000 + Math.random() * 90000)}`,
-        reportId: data.data?.id || "rep-new",
-        confidence: 94,
+        referenceCode: data.referenceCode || data.data?.referenceCode || `LR-${Math.floor(10000 + Math.random() * 90000)}`,
+        reportId: data.reportId || data.data?.id || "rep-new",
+        confidence: data.simulatedMatch?.confidence || 94,
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
@@ -332,15 +332,20 @@ export default function ReportLostPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-                <Link href="/matches">
+                <Link href={`/explore/${successResult.reportId}`}>
                   <Button variant="obsidian" className="rounded-full px-6 text-xs gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-                    <span>View in AI Match Center →</span>
+                    <span>Inspect My Report →</span>
                   </Button>
                 </Link>
                 <Link href="/explore">
                   <Button variant="outline" className="rounded-full px-6 text-xs">
                     Browse All-India Feed
+                  </Button>
+                </Link>
+                <Link href="/matches">
+                  <Button variant="outline" className="rounded-full px-6 text-xs gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>View AI Matches</span>
                   </Button>
                 </Link>
               </div>

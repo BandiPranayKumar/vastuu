@@ -11,6 +11,7 @@ import {
   Lock,
   Mail,
   AlertCircle,
+  CheckCircle2,
   ShieldCheck,
   Eye,
   EyeOff,
@@ -21,8 +22,10 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/profile";
+  const justRegistered = searchParams.get("registered") === "true";
+  const initialEmail = searchParams.get("email") || "";
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -45,7 +48,19 @@ function LoginForm() {
         setError(res.error);
         setLoading(false);
       } else {
-        router.push(callbackUrl);
+        let targetUrl = callbackUrl;
+        if (!searchParams.get("callbackUrl")) {
+          try {
+            const sessRes = await fetch("/api/auth/session");
+            const sessData = await sessRes.json();
+            const role = sessData?.user?.role;
+            if (role === "PLATFORM_ADMIN") targetUrl = "/admin";
+            else if (role === "FINDNET_STAFF" || role === "FINDNET_ADMIN") targetUrl = "/findnet/desk";
+          } catch {
+            // Keep default /profile
+          }
+        }
+        router.push(targetUrl);
         router.refresh();
       }
     } catch {
@@ -80,6 +95,15 @@ function LoginForm() {
         {/* Clean Glassmorphic Login Card */}
         <FadeIn>
           <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-8 sm:p-10 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.08)] space-y-6">
+            {justRegistered && !error && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 flex items-start gap-3 text-xs text-emerald-700">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+                <span className="leading-relaxed">
+                  Account created successfully! Please sign in with your email and password.
+                </span>
+              </div>
+            )}
+
             {error && (
               <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 flex items-start gap-3 text-xs text-rose-700">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
@@ -166,6 +190,38 @@ function LoginForm() {
             Create an account
           </Link>
         </p>
+
+        {/* Quick Demo Role Reference */}
+        <div className="rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-sm p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-bold uppercase tracking-wider text-slate-500">
+              Quick Test Accounts (1-Click Fill)
+            </span>
+            <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            {[
+              { label: "Citizen User", email: "user@vastuu.in", pass: "User@2026" },
+              { label: "Community Finder", email: "finder@vastuu.in", pass: "Finder@2026" },
+              { label: "FINDNET Desk Staff", email: "staff@findnet.in", pass: "Staff@2026" },
+              { label: "Platform Admin", email: "superadmin@vastuu.in", pass: "Super@2026" },
+            ].map((demo) => (
+              <button
+                key={demo.email}
+                type="button"
+                onClick={() => {
+                  setEmail(demo.email);
+                  setPassword(demo.pass);
+                  setError(null);
+                }}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-2 text-left transition-colors"
+              >
+                <span className="font-bold text-slate-900 block">{demo.label}</span>
+                <span className="text-[10px] text-slate-500 truncate block">{demo.email}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
