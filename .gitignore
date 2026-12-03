@@ -40,6 +40,8 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
-# Local fallback auth & report preview stores
+# Local fallback auth, report & upload preview stores
 .vastuu-local-users.json
 .vastuu-local-reports.json
+.vastuu-local-claims.json
+.vastuu-uploads/

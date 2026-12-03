@@ -68,6 +68,7 @@ export async function POST(request: Request) {
       eventTime,
       latitude,
       longitude,
+      imageUrl,
     } = body;
 
     // Validate essential fields
@@ -108,18 +109,37 @@ export async function POST(request: Request) {
         ? { latitude: parseFloat(latitude), longitude: parseFloat(longitude) }
         : inferCoordinates(city, state);
 
+    const finalImageUrl =
+      typeof imageUrl === "string" && imageUrl.trim()
+        ? imageUrl.trim()
+        : getDefaultCategoryImage(category);
+
     // Attempt to persist in Database via Prisma if configured
     let savedReport = null;
     if (process.env.DATABASE_URL) {
       try {
+        // Resolve existing DB user by email, or ensure fallback citizen row exists
+        const emailToResolve = (userEmail || "user@vastuu.in").toLowerCase().trim();
+        let dbUser = await prisma.user.findUnique({ where: { email: emailToResolve } });
+        if (!dbUser) {
+          dbUser = await prisma.user.create({
+            data: {
+              email: emailToResolve,
+              passwordHash: "session-synced-account",
+              name: userName,
+              role: "USER",
+            },
+          });
+        }
+
         savedReport = await prisma.report.create({
           data: {
             id: reportId,
-            userId,
+            userId: dbUser.id,
             type: type === "LOST" ? "LOST" : "FOUND",
             title: title.trim(),
             category,
-            description: description?.trim() || "",
+            description: description?.trim() || `${type === "LOST" ? "Lost" : "Found"} ${title.trim()} reported near ${approxLocation.trim()}.`,
             brand: brand?.trim() || null,
             color: color?.trim() || null,
             modelName: modelName?.trim() || null,
@@ -134,14 +154,22 @@ export async function POST(request: Request) {
             longitude: coords.longitude,
             eventDate: eventDate ? new Date(eventDate) : new Date(),
             eventTime: eventTime || null,
+            images: {
+              create: [
+                {
+                  url: finalImageUrl,
+                  isPrimary: true,
+                },
+              ],
+            },
           },
         });
-      } catch {
-        // Gracefully continue in local store mode if DB fails
+      } catch (dbErr) {
+        console.error("Prisma report.create fallback:", dbErr);
       }
     }
 
-    // Always persist in shared local report store when DB is inactive (or as instant local cache)
+    // Always persist in shared local report store when DB is inactive (or if DB save failed)
     if (!savedReport) {
       saveLocalReport({
         id: reportId,
@@ -162,7 +190,7 @@ export async function POST(request: Request) {
         eventDate: eventDate ? new Date(eventDate).toISOString() : nowIso,
         createdAt: nowIso,
         status: "ACTIVE",
-        imageUrl: getDefaultCategoryImage(category),
+        imageUrl: finalImageUrl,
         reportedByUserId: userId,
         reportedByEmail: userEmail,
         reportedByName: userName,
@@ -218,15 +246,58 @@ export async function GET(request: Request) {
       const uid = sessionUser.id;
       const uemail = sessionUser.email?.toLowerCase().trim();
 
-      const userReports = getLocalReports().filter(
+      let dbMine: ReturnType<typeof getLocalReports> = [];
+      if (process.env.DATABASE_URL && uemail) {
+        try {
+          const rows = await prisma.report.findMany({
+            where: { user: { email: uemail } },
+            include: {
+              images: { select: { url: true }, orderBy: { isPrimary: "desc" }, take: 1 },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 100,
+          });
+          dbMine = rows.map((r) => ({
+            id: r.id,
+            referenceCode: r.id.toUpperCase(),
+            type: r.type as "LOST" | "FOUND",
+            title: r.title,
+            category: r.category,
+            categoryLabel: CATEGORY_LABELS[r.category] || r.category,
+            description: r.description,
+            brand: r.brand,
+            modelName: r.modelName,
+            color: r.color,
+            state: r.state,
+            city: r.city || r.state,
+            approxLocation: r.approxLocation,
+            latitude: r.latitude || 20.5937,
+            longitude: r.longitude || 78.9629,
+            eventDate: r.eventDate.toISOString(),
+            createdAt: r.createdAt.toISOString(),
+            status: r.status as "ACTIVE" | "POTENTIAL_MATCH" | "CLAIM_PENDING" | "RECOVERED",
+            imageUrl: r.images?.[0]?.url || getDefaultCategoryImage(r.category),
+            reportedByUserId: r.userId,
+            reportedByEmail: uemail,
+          }));
+        } catch {
+          // Fall back to local reports store
+        }
+      }
+
+      const dbIds = new Set(dbMine.map((d) => d.id));
+      const localMine = getLocalReports().filter(
         (r) =>
-          (uid && r.reportedByUserId === uid) ||
-          (uemail && r.reportedByEmail?.toLowerCase().trim() === uemail)
+          !dbIds.has(r.id) &&
+          ((uid && r.reportedByUserId === uid) ||
+            (uemail && r.reportedByEmail?.toLowerCase().trim() === uemail))
       );
 
-      // Include seeded sample only for the pre-seeded demo citizen account
+      const userReports = [...dbMine, ...localMine];
+
+      // Include seeded sample only for the pre-seeded demo citizen account when DB doesn't already have it
       const reports =
-        uemail === "user@vastuu.in"
+        uemail === "user@vastuu.in" && !userReports.some((r) => r.id === SEED_PAN_INDIA_REPORTS[0].id)
           ? [...userReports, SEED_PAN_INDIA_REPORTS[0]]
           : userReports;
 

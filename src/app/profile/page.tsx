@@ -26,11 +26,13 @@ import {
 import { ROLES, Role, isInstitutional } from "@/lib/roles";
 import { SHOWCASE_MATCH_PAIRS } from "@/lib/ai-matcher";
 import { PublicReportItem } from "@/lib/registry";
+import { StoredClaim } from "@/lib/claim-store";
 
 export default function ProfilePage() {
   const { data: session, status } = useSession();
   const [activeTab, setActiveTab] = useState<"reports" | "matches" | "claims" | "roles">("reports");
   const [myReports, setMyReports] = useState<PublicReportItem[]>([]);
+  const [myClaims, setMyClaims] = useState<StoredClaim[]>([]);
   const [loadingReports, setLoadingReports] = useState(true);
 
   useEffect(() => {
@@ -39,11 +41,16 @@ export default function ProfilePage() {
       return;
     }
     setLoadingReports(true);
-    fetch("/api/reports?mine=true")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.success && Array.isArray(data.reports)) {
-          setMyReports(data.reports);
+    Promise.all([
+      fetch("/api/reports?mine=true").then((res) => (res.ok ? res.json() : null)),
+      fetch("/api/claims?mine=true").then((res) => (res.ok ? res.json() : null)),
+    ])
+      .then(([repData, claimData]) => {
+        if (repData?.success && Array.isArray(repData.reports)) {
+          setMyReports(repData.reports);
+        }
+        if (claimData?.success && Array.isArray(claimData.claims)) {
+          setMyClaims(claimData.claims);
         }
       })
       .catch(() => {})
@@ -229,7 +236,7 @@ export default function ProfilePage() {
           {[
             { id: "reports", label: `My Reports (${myReports.length})`, icon: PackageSearch },
             { id: "matches", label: `AI Matches (${SHOWCASE_MATCH_PAIRS.length})`, icon: Sparkles },
-            { id: "claims", label: "Verification Claims (0)", icon: FileCheck2 },
+            { id: "claims", label: `Verification Claims (${myClaims.length})`, icon: FileCheck2 },
             { id: "roles", label: "Role Privileges", icon: Building2 },
           ].map((tab) => (
             <button
@@ -419,14 +426,57 @@ export default function ProfilePage() {
 
         {/* Tab 3: Claims */}
         {activeTab === "claims" && (
-          <FadeIn>
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3">
-              <FileCheck2 className="mx-auto h-8 w-8 text-slate-400" />
-              <h3 className="text-sm font-bold text-slate-950">No Pending Claims</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                When you initiate a double-blind ownership verification claim on a found item, its status and custody audit trail will appear here.
-              </p>
-            </div>
+          <FadeIn className="space-y-4">
+            {myClaims.length > 0 ? (
+              myClaims.map((claim) => (
+                <div
+                  key={claim.id}
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 text-[10px] font-bold uppercase">
+                        {claim.status}
+                      </span>
+                      <span className="text-xs font-mono text-slate-500">#{claim.auditId}</span>
+                      <span className="text-[11px] text-slate-400">
+                        · {claim.reportType === "FOUND" ? "Ownership Claim" : "Found Sighting"}
+                      </span>
+                    </div>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-950">
+                      {claim.reportTitle}
+                    </h3>
+                    <p className="text-xs text-slate-600 line-clamp-2">{claim.proofDetails}</p>
+                    <div className="text-[11px] text-slate-400 flex items-center gap-1 pt-0.5">
+                      <Clock className="h-3 w-3" />
+                      <span>
+                        Submitted{" "}
+                        {new Date(claim.createdAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link href={`/explore/${claim.reportId}`}>
+                    <Button variant="outline" size="sm" className="rounded-xl text-xs gap-1.5 shrink-0">
+                      <span>Inspect Item</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3">
+                <FileCheck2 className="mx-auto h-8 w-8 text-slate-400" />
+                <h3 className="text-sm font-bold text-slate-950">No Pending Claims</h3>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  When you initiate a double-blind ownership verification claim on a found item, its status and custody audit trail will appear here.
+                </p>
+              </div>
+            )}
           </FadeIn>
         )}
 

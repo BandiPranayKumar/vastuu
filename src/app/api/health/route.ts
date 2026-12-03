@@ -27,6 +27,8 @@ export async function GET() {
         defaultScope: "All India",
       },
       services: {
+        databaseMode: process.env.DATABASE_URL ? "postgresql" : "local-fallback",
+        uploadStorage: process.env.CLOUDINARY_CLOUD_NAME ? "cloudinary-cdn" : "local-storage",
         multimodalAiMatching: "operational",
         postGisCorridorEngine: "operational",
         fullTextDiscovery: "operational",

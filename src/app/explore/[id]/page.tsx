@@ -157,6 +157,10 @@ export default function ReportDetailPage() {
   const [fetching, setFetching] = useState<boolean>(!staticReport && Boolean(id));
   const [claimOpen, setClaimOpen] = useState(false);
   const [claimSubmitted, setClaimSubmitted] = useState(false);
+  const [proofText, setProofText] = useState("");
+  const [claimSubmitting, setClaimSubmitting] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const [submittedAuditId, setSubmittedAuditId] = useState<string>("");
 
   useEffect(() => {
     if (staticReport || !id) {
@@ -253,6 +257,39 @@ export default function ReportDetailPage() {
     );
   }
 
+  const handleClaimSubmit = async () => {
+    if (!report || !proofText.trim()) {
+      setClaimError("Please enter verification or sighting details before submitting.");
+      return;
+    }
+    setClaimError(null);
+    setClaimSubmitting(true);
+    try {
+      const res = await fetch("/api/claims", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reportId: report.id,
+          reportTitle: report.title,
+          reportType: report.type,
+          proofDetails: proofText.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setClaimError(data.error || "Failed to dispatch claim.");
+      } else {
+        setSubmittedAuditId(data.claim?.auditId || `CLM-${Date.now().toString().slice(-6)}`);
+        setClaimSubmitted(true);
+        setProofText("");
+      }
+    } catch {
+      setClaimError("Network error while submitting claim. Please try again.");
+    } finally {
+      setClaimSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-8">
@@ -326,6 +363,7 @@ export default function ReportDetailPage() {
                   src={report.imageUrl}
                   alt={report.title}
                   fill
+                  unoptimized={report.imageUrl.startsWith("/api/") || report.imageUrl.startsWith("data:")}
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 896px"
                   priority
@@ -449,6 +487,8 @@ export default function ReportDetailPage() {
                     </label>
                     <textarea
                       rows={3}
+                      value={proofText}
+                      onChange={(e) => setProofText(e.target.value)}
                       placeholder={
                         report.type === "FOUND"
                           ? "e.g. Serial number ends in 4921, sticker on bottom left, or lock combination..."
@@ -456,6 +496,9 @@ export default function ReportDetailPage() {
                       }
                       className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                     />
+                    {claimError && (
+                      <p className="text-[11px] font-medium text-rose-600">{claimError}</p>
+                    )}
                   </div>
 
                   <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-500">
@@ -465,17 +508,23 @@ export default function ReportDetailPage() {
                   <div className="flex items-center justify-end gap-2.5 pt-2">
                     <button
                       type="button"
-                      onClick={() => setClaimOpen(false)}
+                      onClick={() => {
+                        setClaimOpen(false);
+                        setClaimError(null);
+                      }}
                       className="rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
-                      onClick={() => setClaimSubmitted(true)}
-                      className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 font-semibold shadow-sm"
+                      disabled={claimSubmitting || !proofText.trim()}
+                      onClick={handleClaimSubmit}
+                      className="rounded-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-5 py-2 font-semibold shadow-sm"
                     >
-                      {report.type === "FOUND"
+                      {claimSubmitting
+                        ? "Submitting..."
+                        : report.type === "FOUND"
                         ? "Submit Verification Claim"
                         : "Notify Owner / Custody Desk"}
                     </button>
@@ -490,7 +539,7 @@ export default function ReportDetailPage() {
                     Verification Claim Dispatched
                   </h4>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                    Your claim has been logged under audit ID <strong>#CLM-{Math.floor(100000 + Math.random() * 900000)}</strong>. The verified FINDNET custody desk will cross-examine your provided proofs against the item.
+                    Your claim has been logged under audit ID <strong>#{submittedAuditId || "CLM-VERIFIED"}</strong> and saved to your dashboard claims ledger.
                   </p>
                   <div className="pt-2">
                     <button

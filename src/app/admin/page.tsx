@@ -57,6 +57,7 @@ import {
 } from "@/lib/admin";
 import { ALL_INDIAN_REGIONS } from "@/lib/constants";
 import { PublicReportItem, SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
+import { StoredClaim, StoredClaimStatus } from "@/lib/claim-store";
 
 interface AdminReportRow extends PublicReportItem {
   reportedByName?: string;
@@ -66,11 +67,12 @@ interface AdminReportRow extends PublicReportItem {
 
 export default function AdminCommandCentrePage() {
   const { data: session } = useSession();
-  const [activeTab, setActiveTab] = useState<"telemetry" | "reports" | "moderation" | "users" | "audit" | "broadcasts">("telemetry");
+  const [activeTab, setActiveTab] = useState<"telemetry" | "reports" | "claims" | "moderation" | "users" | "audit" | "broadcasts">("telemetry");
 
   // Live State
   const [telemetry, setTelemetry] = useState<SystemTelemetry>(getSystemTelemetry());
   const [liveReports, setLiveReports] = useState<AdminReportRow[]>(SEED_PAN_INDIA_REPORTS);
+  const [liveClaims, setLiveClaims] = useState<StoredClaim[]>([]);
   const [reportTypeFilter, setReportTypeFilter] = useState<"ALL" | "LOST" | "FOUND">("ALL");
   const [reportSearch, setReportSearch] = useState("");
   const [moderationQueue, setModerationQueue] = useState<ModerationItem[]>(getModerationQueue());
@@ -100,7 +102,33 @@ export default function AdminCommandCentrePage() {
         }
       })
       .catch(() => {});
+
+    fetch("/api/claims?all=true")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && Array.isArray(data.claims)) {
+          setLiveClaims(data.claims);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  async function handleClaimDecision(id: string, status: StoredClaimStatus) {
+    try {
+      const res = await fetch("/api/claims", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setLiveClaims((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
+        triggerBanner(`Claim status updated to ${status}`);
+      }
+    } catch {
+      triggerBanner("Failed to update claim status.", "info");
+    }
+  }
 
   const filteredLiveReports = useMemo(() => {
     return liveReports.filter((r) => {
@@ -425,6 +453,17 @@ export default function AdminCommandCentrePage() {
             >
               <Database className="h-3.5 w-3.5 text-indigo-600" />
               All Live Reports ({liveReports.length})
+            </button>
+            <button
+              onClick={() => setActiveTab("claims")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                activeTab === "claims"
+                  ? "bg-white text-slate-950 shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5 text-indigo-600" />
+              Claims ({liveClaims.length})
             </button>
             <button
               onClick={() => setActiveTab("moderation")}
@@ -787,6 +826,77 @@ export default function AdminCommandCentrePage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* TAB 1C: VERIFICATION CLAIMS LEDGER */}
+        {/* ============================================================== */}
+        {activeTab === "claims" && (
+          <div className="space-y-4">
+            {liveClaims.length > 0 ? (
+              liveClaims.map((clm) => (
+                <div
+                  key={clm.id}
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                          clm.status === "APPROVED"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : clm.status === "REJECTED"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                        }`}
+                      >
+                        {clm.status}
+                      </span>
+                      <span className="text-xs font-mono text-slate-500">#{clm.auditId}</span>
+                      <span className="text-xs text-slate-500">
+                        · Claimant: <strong>{clm.claimantName}</strong>
+                        {clm.claimantEmail ? ` (${clm.claimantEmail})` : ""}
+                      </span>
+                    </div>
+                    <h4 className="text-sm sm:text-base font-bold text-slate-950">
+                      {clm.reportTitle}
+                    </h4>
+                    <p className="text-xs text-slate-600">{clm.proofDetails}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleClaimDecision(clm.id, "UNDER_REVIEW")}
+                      className="rounded-xl text-xs"
+                    >
+                      Under Review
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => handleClaimDecision(clm.id, "APPROVED")}
+                      className="rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleClaimDecision(clm.id, "REJECTED")}
+                      className="rounded-xl text-xs text-rose-600 hover:bg-rose-50"
+                    >
+                      Reject
+                    </Button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+                No double-blind verification claims have been submitted yet. Claims filed from `/explore/[id]` or `/matches` appear here for review.
+              </div>
+            )}
           </div>
         )}
 

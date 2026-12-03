@@ -83,6 +83,11 @@ export async function searchRegistry(options: SearchOptions): Promise<{
           eventDate: true,
           createdAt: true,
           status: true,
+          images: {
+            select: { url: true },
+            orderBy: { isPrimary: "desc" },
+            take: 1,
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 100,
@@ -107,7 +112,7 @@ export async function searchRegistry(options: SearchOptions): Promise<{
           eventDate: r.eventDate.toISOString(),
           createdAt: r.createdAt.toISOString(),
           status: r.status as PublicReportItem["status"],
-          imageUrl: getDefaultCategoryImage(r.category),
+          imageUrl: r.images?.[0]?.url || getDefaultCategoryImage(r.category),
         }));
 
         const existingIds = new Set(mappedDbItems.map((i) => i.id));
@@ -284,7 +289,16 @@ export async function findReportById(id: string): Promise<StoredReportItem | Pub
 
   if (process.env.DATABASE_URL) {
     try {
-      const dbReport = await prisma.report.findUnique({ where: { id: normalized } });
+      const dbReport = await prisma.report.findUnique({
+        where: { id: normalized },
+        include: {
+          images: {
+            select: { url: true },
+            orderBy: { isPrimary: "desc" },
+            take: 1,
+          },
+        },
+      });
       if (dbReport) {
         return {
           id: dbReport.id,
@@ -304,7 +318,7 @@ export async function findReportById(id: string): Promise<StoredReportItem | Pub
           eventDate: dbReport.eventDate.toISOString(),
           createdAt: dbReport.createdAt.toISOString(),
           status: dbReport.status as PublicReportItem["status"],
-          imageUrl: getDefaultCategoryImage(dbReport.category),
+          imageUrl: dbReport.images?.[0]?.url || getDefaultCategoryImage(dbReport.category),
         };
       }
     } catch {

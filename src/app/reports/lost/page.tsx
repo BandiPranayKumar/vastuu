@@ -35,6 +35,7 @@ import {
   Fingerprint,
 } from "lucide-react";
 import { INDIAN_STATES, UNION_TERRITORIES } from "@/lib/constants";
+import { ItemPhotoUploader } from "@/components/common/item-photo-uploader";
 
 // 8 Visual Category Cards
 const CATEGORIES = [
@@ -97,6 +98,7 @@ export default function ReportLostPage() {
     serialNumber: "",
     secretQuestion: "",
     secretAnswer: "",
+    imageUrl: "",
 
     agreeZeroPii: true,
   });
@@ -182,6 +184,7 @@ export default function ReportLostPage() {
           eventDate: formData.eventDate,
           eventTime: formData.eventTime,
           serialNumber: formData.serialNumber.trim(),
+          imageUrl: formData.imageUrl || undefined,
         }),
       });
 
@@ -496,6 +499,12 @@ export default function ReportLostPage() {
                           className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all"
                         />
                       </div>
+
+                      <ItemPhotoUploader
+                        imageUrl={formData.imageUrl}
+                        onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+                        accentColor="indigo"
+                      />
 
                       {/* Action Next */}
                       <div className="pt-4 flex justify-end">

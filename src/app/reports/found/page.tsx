@@ -33,6 +33,7 @@ import {
   Check,
 } from "lucide-react";
 import { INDIAN_STATES, UNION_TERRITORIES } from "@/lib/constants";
+import { ItemPhotoUploader } from "@/components/common/item-photo-uploader";
 
 const CATEGORIES = [
   { id: "electronics", label: "Laptop & Computing", icon: Laptop, hint: "MacBook, ThinkPad, iPad" },
@@ -93,6 +94,7 @@ export default function ReportFoundPage() {
 
     verificationQuestion: "",
     withheldFeatures: "",
+    imageUrl: "",
 
     agreeZeroPii: true,
   });
@@ -160,6 +162,7 @@ export default function ReportFoundPage() {
           city: formData.city.trim(),
           approxLocation: formData.approxLocation.trim(),
           sensitiveLocation: formData.custodyHub.trim(),
+          imageUrl: formData.imageUrl || undefined,
         }),
       });
 
@@ -429,6 +432,12 @@ export default function ReportFoundPage() {
                           })}
                         </div>
                       </div>
+
+                      <ItemPhotoUploader
+                        imageUrl={formData.imageUrl}
+                        onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+                        accentColor="emerald"
+                      />
 
                       <div className="pt-4 flex justify-end">
                         <Button

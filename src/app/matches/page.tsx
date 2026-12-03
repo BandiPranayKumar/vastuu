@@ -50,6 +50,8 @@ export default function MatchesPage() {
   const [challengeAnswer, setChallengeAnswer] = useState("");
   const [challengeSuccess, setChallengeSuccess] = useState(false);
   const [submittingChallenge, setSubmittingChallenge] = useState(false);
+  const [challengeError, setChallengeError] = useState<string | null>(null);
+  const [challengeAuditId, setChallengeAuditId] = useState<string>("");
 
   const lostOptions = SEED_PAN_INDIA_REPORTS.filter((r) => r.type === "LOST");
   const foundOptions = SEED_PAN_INDIA_REPORTS.filter((r) => r.type === "FOUND");
@@ -81,18 +83,42 @@ export default function MatchesPage() {
   const handleOpenChallenge = (pair: MatchCandidateResult) => {
     setActiveChallengePair(pair);
     setChallengeAnswer("");
+    setChallengeError(null);
     setChallengeSuccess(false);
     setChallengeModalOpen(true);
   };
 
-  const handleVerifyAnswer = (e: React.FormEvent) => {
+  const handleVerifyAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!challengeAnswer.trim()) return;
+    if (!challengeAnswer.trim() || !activeChallengePair) return;
+    setChallengeError(null);
     setSubmittingChallenge(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/claims", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reportId: activeChallengePair.foundReport.id,
+          reportTitle: activeChallengePair.foundReport.title,
+          reportType: activeChallengePair.foundReport.type,
+          matchCandidateId: activeChallengePair.candidateId,
+          challengeQuestion:
+            "Please describe any stickers, scratches, custom wallpapers, or items stored in the internal compartments that only the authentic owner would know.",
+          proofDetails: challengeAnswer.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setChallengeError(data.error || "Failed to submit verification claim.");
+      } else {
+        setChallengeAuditId(data.claim?.auditId || "");
+        setChallengeSuccess(true);
+      }
+    } catch {
+      setChallengeError("Network error while submitting challenge. Please try again.");
+    } finally {
       setSubmittingChallenge(false);
-      setChallengeSuccess(true);
-    }, 1200);
+    }
   };
 
   return (
@@ -231,6 +257,7 @@ export default function MatchesPage() {
                               src={pair.lostReport.imageUrl}
                               alt={pair.lostReport.title}
                               fill
+                              unoptimized={pair.lostReport.imageUrl.startsWith("/api/") || pair.lostReport.imageUrl.startsWith("data:")}
                               className="object-cover"
                               sizes="(max-width: 768px) 100vw, 50vw"
                             />
@@ -278,6 +305,7 @@ export default function MatchesPage() {
                               src={pair.foundReport.imageUrl}
                               alt={pair.foundReport.title}
                               fill
+                              unoptimized={pair.foundReport.imageUrl.startsWith("/api/") || pair.foundReport.imageUrl.startsWith("data:")}
                               className="object-cover"
                               sizes="(max-width: 768px) 100vw, 50vw"
                             />
@@ -555,6 +583,9 @@ export default function MatchesPage() {
                     <span className="text-[11px] text-slate-400 block">
                       🔒 Your answer is compared privately. Your phone number and home address remain shielded.
                     </span>
+                    {challengeError && (
+                      <p className="text-[11px] font-medium text-rose-600 pt-1">{challengeError}</p>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-3 pt-2">
@@ -593,10 +624,10 @@ export default function MatchesPage() {
 
                   <div className="space-y-1">
                     <h4 className="text-lg font-bold text-slate-950">
-                      Challenge Proof Verified!
+                      Challenge Proof Recorded!
                     </h4>
                     <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-                      Your response has been securely matched. An audited safe handover token has been issued in your profile claim dashboard.
+                      Your verification claim{challengeAuditId ? ` (#${challengeAuditId})` : ""} has been saved to the backend claims ledger and is visible in your dashboard.
                     </p>
                   </div>
 
