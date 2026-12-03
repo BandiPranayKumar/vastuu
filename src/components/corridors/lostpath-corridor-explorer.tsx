@@ -253,9 +253,13 @@ export function LostpathCorridorExplorer() {
   const [bufferKm, setBufferKm] = useState<number>(25);
   const [journeyScanning, setJourneyScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
+  const [selectedCheckpointId, setSelectedCheckpointId] = useState<string | null>(null);
 
   const activeCorridor =
     CORRIDORS_DATA.find((c) => c.id === selectedCorridorId) || CORRIDORS_DATA[0];
+
+  const activeCheckpoint =
+    activeCorridor.checkpoints.find((cp) => cp.id === selectedCheckpointId) || null;
 
   const totalVaultItems = activeCorridor.checkpoints.reduce(
     (acc, cp) => acc + cp.itemsInCustody,
@@ -281,6 +285,7 @@ export function LostpathCorridorExplorer() {
               key={c.id}
               onClick={() => {
                 setSelectedCorridorId(c.id);
+                setSelectedCheckpointId(null);
                 setScanComplete(false);
               }}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
@@ -377,6 +382,180 @@ export function LostpathCorridorExplorer() {
           </div>
         )}
 
+        {/* ── Interactive Visual Corridor Trajectory SVG Map ─────────────────── */}
+        <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50/90 via-white to-indigo-50/50 p-4 sm:p-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-indigo-600 animate-pulse" />
+              <span className="font-bold text-slate-900">
+                Interactive Geospatial Buffer Ribbon (±{bufferKm}km envelope)
+              </span>
+            </div>
+            <span className="text-[11px] text-slate-500">
+              Click any station node to inspect custody count · Avg travel:{" "}
+              <strong className="text-slate-700">{activeCorridor.avgTravelTime}</strong>
+            </span>
+          </div>
+
+          <div className="w-full overflow-x-auto pb-1">
+            <svg
+              viewBox="0 0 880 144"
+              className="w-full min-w-[640px] h-auto select-none"
+              role="img"
+              aria-label={`Interactive route diagram for ${activeCorridor.name}`}
+            >
+              <defs>
+                <linearGradient id="vastuu-corridor-line" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#0f172a" />
+                  <stop offset="50%" stopColor="#4f46e5" />
+                  <stop offset="100%" stopColor="#059669" />
+                </linearGradient>
+              </defs>
+
+              {/* Soft Buffer Envelope Strip */}
+              <rect
+                x={46}
+                y={72 - (bufferKm === 10 ? 12 : bufferKm === 25 ? 19 : 27)}
+                width={788}
+                height={bufferKm === 10 ? 24 : bufferKm === 25 ? 38 : 54}
+                rx={bufferKm === 10 ? 12 : bufferKm === 25 ? 19 : 27}
+                fill="#4f46e5"
+                fillOpacity={0.07}
+                stroke="#6366f1"
+                strokeOpacity={0.2}
+                strokeWidth={1}
+                strokeDasharray="4 4"
+              />
+
+              {/* Subtle Baseline Track */}
+              <line
+                x1={64}
+                y1={72}
+                x2={816}
+                y2={72}
+                stroke="url(#vastuu-corridor-line)"
+                strokeWidth={3.5}
+                strokeLinecap="round"
+              />
+
+              {/* Station / Terminal Nodes */}
+              {activeCorridor.checkpoints.map((cp, idx) => {
+                const ratio =
+                  activeCorridor.totalKm > 0 ? cp.kmFromOrigin / activeCorridor.totalKm : 0;
+                const cx = 64 + ratio * 752;
+                const isEndpoint = idx === 0 || idx === activeCorridor.checkpoints.length - 1;
+                const isSelected = selectedCheckpointId === cp.id;
+                const isActiveScan = cp.status === "ACTIVE_SCAN";
+                const shortCode = cp.code.split("/")[0].trim();
+
+                return (
+                  <g
+                    key={cp.id}
+                    onClick={() =>
+                      setSelectedCheckpointId(isSelected ? null : cp.id)
+                    }
+                    className="cursor-pointer group"
+                  >
+                    {/* Hover / Active Ring */}
+                    {(isSelected || isActiveScan) && (
+                      <circle
+                        cx={cx}
+                        cy={72}
+                        r={isSelected ? 17 : 13}
+                        fill={isSelected ? "#4f46e5" : "#10b981"}
+                        fillOpacity={isSelected ? 0.18 : 0.12}
+                      />
+                    )}
+
+                    {/* Node Marker */}
+                    <circle
+                      cx={cx}
+                      cy={72}
+                      r={isSelected ? 9 : isEndpoint ? 8 : 6.5}
+                      fill={
+                        isSelected
+                          ? "#4f46e5"
+                          : isEndpoint
+                          ? "#0f172a"
+                          : isActiveScan
+                          ? "#059669"
+                          : "#ffffff"
+                      }
+                      stroke={isSelected ? "#ffffff" : isEndpoint ? "#ffffff" : "#4f46e5"}
+                      strokeWidth={2.5}
+                    />
+
+                    {/* Station Code Pill Above */}
+                    <text
+                      x={cx}
+                      y={32}
+                      textAnchor="middle"
+                      fontSize="10.5"
+                      fontWeight="700"
+                      fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                      fill={isSelected ? "#4338ca" : "#0f172a"}
+                    >
+                      {shortCode}
+                    </text>
+
+                    {/* City Label Below */}
+                    <text
+                      x={cx}
+                      y={106}
+                      textAnchor="middle"
+                      fontSize="11"
+                      fontWeight={isSelected || isEndpoint ? "700" : "600"}
+                      fill={isSelected ? "#4338ca" : "#334155"}
+                    >
+                      {cp.city}
+                    </text>
+
+                    {/* Distance + Vault Count */}
+                    <text
+                      x={cx}
+                      y={123}
+                      textAnchor="middle"
+                      fontSize="9.5"
+                      fontWeight="600"
+                      fill="#64748b"
+                    >
+                      {cp.kmFromOrigin === 0 ? "Origin" : `+${cp.kmFromOrigin}km`} · {cp.itemsInCustody} items
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          {activeCheckpoint && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200/80 bg-white px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                  {activeCheckpoint.code}
+                </span>
+                <span className="font-semibold text-slate-900">{activeCheckpoint.name}</span>
+                <span className="text-slate-500 hidden sm:inline">
+                  — {activeCheckpoint.findnetDeskName}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link href={`/explore?q=${encodeURIComponent(activeCheckpoint.city)}`}>
+                  <span className="font-bold text-indigo-600 hover:text-indigo-800">
+                    Search {activeCheckpoint.city} Feed →
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCheckpointId(null)}
+                  className="text-slate-400 hover:text-slate-700 font-semibold pl-2 border-l border-slate-200"
+                >
+                  Show All
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* ── Checkpoints Stepper / Timeline ───────────────────────────────── */}
         <div className="pt-4 space-y-4">
           <div className="flex items-center justify-between">
@@ -394,7 +573,9 @@ export function LostpathCorridorExplorer() {
                 {/* Stepper Dot */}
                 <div
                   className={`absolute -left-[31px] sm:-left-[39px] top-1.5 h-5 w-5 rounded-full border-4 border-white shadow-xs flex items-center justify-center transition-all ${
-                    idx === 0 || idx === activeCorridor.checkpoints.length - 1
+                    selectedCheckpointId === cp.id
+                      ? "bg-indigo-600 scale-110"
+                      : idx === 0 || idx === activeCorridor.checkpoints.length - 1
                       ? "bg-slate-950"
                       : "bg-indigo-600"
                   }`}
@@ -402,7 +583,13 @@ export function LostpathCorridorExplorer() {
                   <div className="h-1.5 w-1.5 rounded-full bg-white" />
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-shadow">
+                <div
+                  className={`rounded-2xl border p-4 sm:p-5 transition-all ${
+                    selectedCheckpointId === cp.id
+                      ? "border-indigo-400 bg-indigo-50/25 shadow-sm ring-2 ring-indigo-500/10"
+                      : "border-slate-200/90 bg-white shadow-2xs hover:shadow-xs"
+                  }`}
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-slate-950 text-sm sm:text-base">

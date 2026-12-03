@@ -267,6 +267,8 @@ export default function HomePage() {
               <div className="relative flex flex-1 items-center min-w-0 pl-3">
                 <Search className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400 shrink-0 mr-2" />
                 <input
+                  id="hero-search-query"
+                  name="q"
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -280,6 +282,8 @@ export default function HomePage() {
 
               {/* Pan-India Region Selector */}
               <select
+                id="hero-search-region"
+                name="state"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 className="hidden sm:block h-10 rounded-full bg-slate-100/80 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 focus:outline-none cursor-pointer shrink-0 border border-slate-200/60"
@@ -634,22 +638,21 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          05 · AI SMART MATCHING — The Core Differentiator
+          05 · AI SMART MATCHING — Crisp Light Architectural Showcase
           ===================================================================== */}
-      <section className="py-24 bg-[#080C1A] text-white overflow-hidden relative">
-        {/* Ambient lighting */}
-        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[800px] rounded-full bg-gradient-to-r from-indigo-500/15 via-purple-500/10 to-amber-500/5 blur-3xl" />
+      <section className="py-24 bg-gradient-to-b from-slate-50/70 via-indigo-50/20 to-white border-b border-slate-100 overflow-hidden relative">
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[760px] rounded-full bg-gradient-to-r from-indigo-500/10 via-purple-500/8 to-emerald-500/8 blur-3xl" />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-16">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-14">
           <FadeIn className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 px-3.5 py-1 text-xs font-semibold text-indigo-300">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
               VASTUU Core Differentiator
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] leading-[1.12]">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-slate-950 leading-[1.12]">
               AI-Powered Smart Matching Engine
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Someone reports a lost black backpack in Hyderabad. Another reports finding a similar bag at Secunderabad station.
               Here is how VASTUU connects the dots across transit corridors:
             </p>
@@ -657,88 +660,88 @@ export default function HomePage() {
 
           {/* Interactive Match Matrix Visualization */}
           <FadeIn>
-            <div className="rounded-3xl border border-slate-800 bg-slate-900/90 backdrop-blur-xl p-6 sm:p-10 shadow-2xl">
+            <div className="rounded-3xl border border-slate-200/90 bg-white/95 backdrop-blur-xl p-6 sm:p-10 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.08)]">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 {/* Left Card: Lost Report */}
-                <div className="lg:col-span-4 rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-3">
+                <div className="lg:col-span-4 rounded-2xl border border-rose-200/70 bg-rose-50/30 p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-rose-400 font-bold bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-rose-700 font-bold bg-rose-100/80 border border-rose-200 px-2.5 py-0.5 rounded-full">
                       Lost Report #LR-892
                     </span>
-                    <span className="text-[11px] text-slate-400">Hyderabad</span>
+                    <span className="text-[11px] font-medium text-slate-500">Hyderabad</span>
                   </div>
-                  <h4 className="text-base font-bold text-white">
+                  <h4 className="text-base font-bold text-slate-950">
                     Black North Face Backpack
                   </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Black water-resistant nylon, dual compartments with yellow pull tabs. Left near Terminal 1 departure lounge.
                   </p>
-                  <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                  <div className="pt-2.5 border-t border-rose-200/60 text-[11px] text-slate-500 flex items-center justify-between">
                     <span>Category: Luggage</span>
-                    <span className="font-mono text-slate-300">Today, 09:30 AM</span>
+                    <span className="font-mono font-semibold text-slate-700">Today, 09:30 AM</span>
                   </div>
                 </div>
 
                 {/* Center Engine: AI Comparison Signals */}
-                <div className="lg:col-span-4 rounded-2xl border border-indigo-500/40 bg-indigo-950/40 p-5 text-center space-y-4">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-xs font-bold text-emerald-300">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                <div className="lg:col-span-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-b from-indigo-50/60 to-white p-5 text-center space-y-4 shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                     <span>94% AI Match Confidence</span>
                   </div>
 
                   <div className="space-y-2 text-left text-xs">
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-                      <span className="text-slate-300 font-medium">Category & Brand</span>
-                      <span className="text-emerald-400 font-mono font-semibold">100% Compatible</span>
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                      <span className="text-slate-700 font-semibold">Category &amp; Brand</span>
+                      <span className="text-emerald-700 font-mono font-bold">100% Match</span>
                     </div>
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-                      <span className="text-slate-300 font-medium">Visual Embeddings</span>
-                      <span className="text-indigo-300 font-mono font-semibold">92% Vector Sim</span>
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                      <span className="text-slate-700 font-semibold">Visual Embeddings</span>
+                      <span className="text-indigo-700 font-mono font-bold">92% Vector Sim</span>
                     </div>
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-                      <span className="text-slate-300 font-medium">Travel Corridor</span>
-                      <span className="text-amber-300 font-mono font-semibold">LOSTPATH Proximity</span>
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                      <span className="text-slate-700 font-semibold">Travel Corridor</span>
+                      <span className="text-amber-700 font-mono font-bold">LOSTPATH Fit</span>
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     Evaluated across 6 dimensions: category, colour, brand, semantic embeddings, route, and time.
                   </p>
                 </div>
 
                 {/* Right Card: Found Report */}
-                <div className="lg:col-span-4 rounded-2xl border border-slate-700/80 bg-slate-950/80 p-5 space-y-3">
+                <div className="lg:col-span-4 rounded-2xl border border-emerald-200/70 bg-emerald-50/30 p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 font-bold bg-emerald-100/80 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                       Found Report #FR-410
                     </span>
-                    <span className="text-[11px] text-slate-400">Secunderabad</span>
+                    <span className="text-[11px] font-medium text-slate-500">Secunderabad</span>
                   </div>
-                  <h4 className="text-base font-bold text-white">
+                  <h4 className="text-base font-bold text-slate-950">
                     Black Travel Laptop Bag
                   </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Black multi-compartment travel bag handed over to station desk. Yellow accent zipper strings observed.
                   </p>
-                  <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                  <div className="pt-2.5 border-t border-emerald-200/60 text-[11px] text-slate-500 flex items-center justify-between">
                     <span>In FINDNET Custody</span>
-                    <span className="font-mono text-slate-300">Today, 02:15 PM</span>
+                    <span className="font-mono font-semibold text-slate-700">Today, 02:15 PM</span>
                   </div>
                 </div>
               </div>
 
               {/* Crucial Ethical AI Verification Disclaimer */}
-              <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400 bg-slate-950/50 p-4 sm:p-5 rounded-2xl border border-slate-800/80">
+              <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600 bg-slate-50/90 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
                 <div className="flex items-start gap-3">
-                  <ShieldAlert className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-                  <p>
-                    <strong className="text-slate-200">Integrity Principle:</strong> Matches are presented as candidates for double-blind verification, never automatic proof of ownership. Claimants must furnish private identifying details before custody handover is authorized.
+                  <ShieldAlert className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">
+                    <strong className="text-slate-950">Integrity Principle:</strong> Matches are presented as candidates for double-blind verification, never automatic proof of ownership. Claimants must furnish private identifying details before custody handover is authorized.
                   </p>
                 </div>
                 <Link href="/matches" className="shrink-0">
                   <button
                     type="button"
-                    className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2 text-xs shadow-md shadow-indigo-600/30 transition-all hover:scale-105"
+                    className="rounded-full bg-slate-950 hover:bg-indigo-600 text-white font-bold px-5 py-2.5 text-xs shadow-sm transition-all hover:scale-[1.02]"
                   >
                     View AI Match Center →
                   </button>

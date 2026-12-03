@@ -580,8 +580,9 @@ export default function MatchesPage() {
                       placeholder="e.g. There is a GitHub Octocat sticker in the bottom left, and a blue Kingston 32GB pendrive in the front zip pocket."
                       className="w-full rounded-xl border border-slate-200 p-3 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all resize-none"
                     />
-                    <span className="text-[11px] text-slate-400 block">
-                      🔒 Your answer is compared privately. Your phone number and home address remain shielded.
+                    <span className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
+                      <Lock className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                      <span>Your answer is compared privately. Your phone number and home address remain shielded.</span>
                     </span>
                     {challengeError && (
                       <p className="text-[11px] font-medium text-rose-600 pt-1">{challengeError}</p>

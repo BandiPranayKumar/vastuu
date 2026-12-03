@@ -286,6 +286,9 @@ export default function FindnetDeskPage() {
           <div className="flex items-center gap-2.5">
             <div className="relative">
               <select
+                id="findnet-desk-selector"
+                name="selectedDeskId"
+                aria-label="Select FINDNET custodial desk"
                 value={selectedDeskId}
                 onChange={handleDeskChange}
                 className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 shadow-2xs cursor-pointer"
@@ -442,7 +445,10 @@ export default function FindnetDeskPage() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
               <input
+                id="findnet-desk-search"
+                name="searchQuery"
                 type="text"
+                aria-label="Filter desk inventory by tag, item, or locker"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by tag, item, locker..."
@@ -638,10 +644,12 @@ export default function FindnetDeskPage() {
 
               <form onSubmit={handleVerifyOtpHandover} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-800 block">
+                  <label htmlFor="handover-claim-select" className="text-xs font-bold text-slate-800 block">
                     Select Approved Claimant Claim
                   </label>
                   <select
+                    id="handover-claim-select"
+                    name="handoverClaimId"
                     value={handoverClaimId}
                     onChange={(e) => setHandoverClaimId(e.target.value)}
                     required
@@ -659,10 +667,12 @@ export default function FindnetDeskPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-800 block">
+                  <label htmlFor="handover-otp-input" className="text-xs font-bold text-slate-800 block">
                     Claimant 6-Digit Release OTP
                   </label>
                   <input
+                    id="handover-otp-input"
+                    name="enteredOtp"
                     type="text"
                     maxLength={6}
                     value={enteredOtp}
@@ -773,8 +783,10 @@ export default function FindnetDeskPage() {
 
               <form onSubmit={handleIntakeSubmit} className="space-y-4 text-xs">
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-800 block">Item Name / Title *</label>
+                  <label htmlFor="intake-item-title" className="font-bold text-slate-800 block">Item Name / Title *</label>
                   <input
+                    id="intake-item-title"
+                    name="newTitle"
                     type="text"
                     required
                     value={newTitle}
@@ -786,8 +798,10 @@ export default function FindnetDeskPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-800 block">Category</label>
+                    <label htmlFor="intake-category" className="font-bold text-slate-800 block">Category</label>
                     <select
+                      id="intake-category"
+                      name="newCategory"
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value)}
                       className="w-full h-10 rounded-xl border border-slate-200 px-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -802,8 +816,10 @@ export default function FindnetDeskPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-800 block">Brand</label>
+                    <label htmlFor="intake-brand" className="font-bold text-slate-800 block">Brand</label>
                     <input
+                      id="intake-brand"
+                      name="newBrand"
                       type="text"
                       value={newBrand}
                       onChange={(e) => setNewBrand(e.target.value)}
@@ -815,8 +831,10 @@ export default function FindnetDeskPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-800 block">Biometric Locker ID</label>
+                    <label htmlFor="intake-locker" className="font-bold text-slate-800 block">Biometric Locker ID</label>
                     <input
+                      id="intake-locker"
+                      name="newLocker"
                       type="text"
                       value={newLocker}
                       onChange={(e) => setNewLocker(e.target.value)}
@@ -826,8 +844,10 @@ export default function FindnetDeskPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-bold text-slate-800 block">Serial / IMEI (Hashed)</label>
+                    <label htmlFor="intake-serial" className="font-bold text-slate-800 block">Serial / IMEI (Hashed)</label>
                     <input
+                      id="intake-serial"
+                      name="newSerial"
                       type="text"
                       value={newSerial}
                       onChange={(e) => setNewSerial(e.target.value)}
@@ -838,10 +858,12 @@ export default function FindnetDeskPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-800 block">
+                  <label htmlFor="intake-secret-question" className="font-bold text-slate-800 block">
                     Secret Verification Question (Double-Blind Challenge) *
                   </label>
                   <input
+                    id="intake-secret-question"
+                    name="newSecretQuestion"
                     type="text"
                     required
                     value={newSecretQuestion}

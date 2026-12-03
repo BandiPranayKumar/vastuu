@@ -617,8 +617,9 @@ export default function ReportFoundPage() {
                           placeholder="e.g. What photo is on the lockscreen? What sticker is on the laptop?"
                           className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"
                         />
-                        <span className="text-[11px] text-slate-500 block leading-relaxed">
-                          🔒 When a citizen claims this item, VASTUU asks them to answer this challenge. You will review their answer before approving any meetup or recovery.
+                        <span className="text-[11px] text-slate-500 flex items-start gap-1.5 leading-relaxed pt-0.5">
+                          <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <span>When a citizen claims this item, VASTUU asks them to answer this challenge. You will review their answer before approving any meetup or recovery.</span>
                         </span>
                       </div>
 
