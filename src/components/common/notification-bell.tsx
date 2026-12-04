@@ -46,7 +46,16 @@ export function NotificationBell() {
   };
 
   useEffect(() => {
-    fetchNotifications();
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(() => fetchNotifications());
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = setTimeout(() => fetchNotifications(), 120);
+    return () => clearTimeout(timer);
   }, []);
 
   // Close when clicking outside

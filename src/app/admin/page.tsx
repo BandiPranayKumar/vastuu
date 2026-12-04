@@ -754,10 +754,7 @@ export default function AdminCommandCentrePage() {
               <div className="relative w-full sm:w-72">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <input
-                  id="admin-report-search"
-                  name="reportSearch"
                   type="text"
-                  aria-label="Search live reports by title, city, ID, or reporter"
                   value={reportSearch}
                   onChange={(e) => setReportSearch(e.target.value)}
                   placeholder="Search title, city, ID, reporter..."
@@ -913,10 +910,7 @@ export default function AdminCommandCentrePage() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
-                  id="admin-mod-search"
-                  name="modSearch"
                   type="text"
-                  aria-label="Filter moderation queue by title, location, or flag reason"
                   placeholder="Filter by report title, location, or flag reason..."
                   value={modSearch}
                   onChange={(e) => setModSearch(e.target.value)}
@@ -1050,10 +1044,7 @@ export default function AdminCommandCentrePage() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
-                  id="admin-user-search"
-                  name="userSearch"
                   type="text"
-                  aria-label="Search registered users by name, email, or city"
                   placeholder="Search user by name, email, or city..."
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
@@ -1091,9 +1082,6 @@ export default function AdminCommandCentrePage() {
                         </td>
                         <td className="py-3 px-3">
                           <select
-                            id={`admin-user-role-${user.id}`}
-                            name={`role-${user.id}`}
-                            aria-label={`Assigned role for ${user.name}`}
                             value={user.role}
                             onChange={(e) => handleRoleChange(user.id, e.target.value as Role)}
                             className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
@@ -1153,10 +1141,7 @@ export default function AdminCommandCentrePage() {
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
-                  id="admin-audit-search"
-                  name="auditSearch"
                   type="text"
-                  aria-label="Search DPDPA audit logs"
                   placeholder="Search audit actions, actors, or resources..."
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
@@ -1346,10 +1331,8 @@ export default function AdminCommandCentrePage() {
 
               <form onSubmit={handleCreateBroadcast} className="mt-4 space-y-3.5 text-xs">
                 <div>
-                  <label htmlFor="broadcast-title" className="block font-bold text-slate-700 mb-1">Alert Headline / Asset Identification</label>
+                  <label className="block font-bold text-slate-700 mb-1">Alert Headline / Asset Identification</label>
                   <input
-                    id="broadcast-title"
-                    name="title"
                     type="text"
                     required
                     placeholder="e.g. VITAL MEDICINE: Temperature-Controlled Vaccine Carrier"
@@ -1361,10 +1344,8 @@ export default function AdminCommandCentrePage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="broadcast-severity" className="block font-bold text-slate-700 mb-1">Severity Level</label>
+                    <label className="block font-bold text-slate-700 mb-1">Severity Level</label>
                     <select
-                      id="broadcast-severity"
-                      name="severity"
                       value={newBroadcast.severity}
                       onChange={(e) =>
                         setNewBroadcast({ ...newBroadcast, severity: e.target.value as BroadcastSeverity })
@@ -1378,10 +1359,8 @@ export default function AdminCommandCentrePage() {
                   </div>
 
                   <div>
-                    <label htmlFor="broadcast-expires" className="block font-bold text-slate-700 mb-1">Expires At</label>
+                    <label className="block font-bold text-slate-700 mb-1">Expires At</label>
                     <input
-                      id="broadcast-expires"
-                      name="expiresAt"
                       type="text"
                       value={newBroadcast.expiresAt}
                       onChange={(e) => setNewBroadcast({ ...newBroadcast, expiresAt: e.target.value })}
@@ -1391,10 +1370,8 @@ export default function AdminCommandCentrePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="broadcast-region" className="block font-bold text-slate-700 mb-1">Target Geographic Zone</label>
+                  <label className="block font-bold text-slate-700 mb-1">Target Geographic Zone</label>
                   <input
-                    id="broadcast-region"
-                    name="targetRegion"
                     type="text"
                     required
                     value={newBroadcast.targetRegion}
@@ -1404,10 +1381,8 @@ export default function AdminCommandCentrePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="broadcast-corridor" className="block font-bold text-slate-700 mb-1">Transit Corridor / Hub Specifics</label>
+                  <label className="block font-bold text-slate-700 mb-1">Transit Corridor / Hub Specifics</label>
                   <input
-                    id="broadcast-corridor"
-                    name="transitCorridor"
                     type="text"
                     value={newBroadcast.transitCorridor}
                     onChange={(e) => setNewBroadcast({ ...newBroadcast, transitCorridor: e.target.value })}
@@ -1416,10 +1391,8 @@ export default function AdminCommandCentrePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="broadcast-description" className="block font-bold text-slate-700 mb-1">Incident Description &amp; Contact Directives</label>
+                  <label className="block font-bold text-slate-700 mb-1">Incident Description &amp; Contact Directives</label>
                   <textarea
-                    id="broadcast-description"
-                    name="description"
                     rows={3}
                     required
                     placeholder="Provide description of item, last seen location, and instruction for ground station personnel..."

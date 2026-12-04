@@ -58,9 +58,9 @@ export function Navbar() {
   return (
     <>
       <motion.header
-        initial={{ y: -16, opacity: 0 }}
+        initial={false}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
           "fixed top-0 inset-x-0 z-50 transition-all duration-300",
           scrolled

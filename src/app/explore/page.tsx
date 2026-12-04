@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { FadeIn, StaggerGrid, StaggerItem, EASE_PREMIUM } from "@/components/common/motion-primitives";
 import {
@@ -36,7 +36,10 @@ import {
   Mic,
 } from "lucide-react";
 import { INDIAN_STATES, UNION_TERRITORIES, ITEM_CATEGORIES } from "@/lib/constants";
-import { VoiceSearchModal } from "@/components/common/voice-search-modal";
+const VoiceSearchModal = dynamic(
+  () => import("@/components/common/voice-search-modal").then((m) => m.VoiceSearchModal),
+  { ssr: false }
+);
 import { expandCrossLingualQuery, SupportedLanguage } from "@/lib/multilingual";
 import { POPULAR_CORRIDORS } from "@/lib/geo-corridor";
 import { PublicReportItem, SEED_PAN_INDIA_REPORTS } from "@/lib/registry";
@@ -117,8 +120,9 @@ function ExploreContent() {
     if (sort === "relevance" || sort === "newest" || sort === "nearest") setSortBy(sort);
   }, [searchParams]);
 
-  // Live Query from Search API with Debounce
-  const fetchReports = useCallback(async () => {
+  // Live Query from Search API with zero wait on initial load & crisp debounce on typing
+  const isInitialLoadRef = useRef(true);
+  const fetchReports = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -129,7 +133,7 @@ function ExploreContent() {
       if (selectedCorridor) params.set("corridorId", selectedCorridor);
       params.set("sortBy", sortBy);
 
-      const res = await fetch(`/api/reports?${params.toString()}`);
+      const res = await fetch(`/api/reports?${params.toString()}`, { signal });
       if (res.ok) {
         const data = await res.json();
         if (data.reports) {
@@ -139,7 +143,8 @@ function ExploreContent() {
           return;
         }
       }
-    } catch {
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return;
       // Fallback to client-side filtering if API fails
     }
 
@@ -161,12 +166,19 @@ function ExploreContent() {
   }, [searchTerm, selectedType, selectedCategory, selectedRegion, selectedCorridor, sortBy]);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      fetchReports();
-    }, 250);
+    const controller = new AbortController();
+    const delay = isInitialLoadRef.current ? 0 : searchTerm ? 120 : 0;
+    isInitialLoadRef.current = false;
 
-    return () => clearTimeout(handler);
-  }, [fetchReports]);
+    const handler = setTimeout(() => {
+      fetchReports(controller.signal);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+      controller.abort();
+    };
+  }, [fetchReports, searchTerm]);
 
   const resetFilters = () => {
     setSearchTerm("");
@@ -216,10 +228,7 @@ function ExploreContent() {
             <div className="relative">
               <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
               <Input
-                id="explore-search-input"
-                name="q"
                 type="text"
-                aria-label="Search registry by keyword, brand, airport, or city"
                 placeholder="Search by keyword, brand (Apple, Dell), airport, train, or city..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -321,8 +330,6 @@ function ExploreContent() {
               {/* Category Dropdown */}
               <div className="lg:col-span-3">
                 <select
-                  id="explore-category-select"
-                  name="category"
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer font-medium"
@@ -340,8 +347,6 @@ function ExploreContent() {
               {/* State / UT Dropdown */}
               <div className="lg:col-span-3">
                 <select
-                  id="explore-region-select"
-                  name="state"
                   value={selectedRegion}
                   onChange={(e) => setSelectedRegion(e.target.value)}
                   className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer font-medium"
@@ -368,8 +373,6 @@ function ExploreContent() {
               {/* Transit Corridor Selector (LOSTPATH) */}
               <div className="lg:col-span-3">
                 <select
-                  id="explore-corridor-select"
-                  name="corridor"
                   value={selectedCorridor}
                   onChange={(e) => setSelectedCorridor(e.target.value)}
                   className="w-full h-11 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 text-xs sm:text-sm text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 cursor-pointer font-semibold"
@@ -378,7 +381,7 @@ function ExploreContent() {
                   <option value="">LOSTPATH: All Transit Corridors</option>
                   {POPULAR_CORRIDORS.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      🚆 {c.name}
                     </option>
                   ))}
                 </select>
@@ -411,12 +414,8 @@ function ExploreContent() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
                   <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
-                  <label htmlFor="explore-sort-select" className="font-medium text-slate-600">
-                    Sort by:
-                  </label>
+                  <span className="font-medium text-slate-600">Sort by:</span>
                   <select
-                    id="explore-sort-select"
-                    name="sortBy"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as "relevance" | "newest" | "nearest")}
                     className="border-none bg-transparent font-bold text-slate-900 text-xs focus:outline-none cursor-pointer"
@@ -446,24 +445,7 @@ function ExploreContent() {
       {/* ── SEARCH RESULTS GRID ─────────────────────────────────── */}
       <section className="py-12 bg-slate-50/50 min-h-[500px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
-          {loading && items.length === 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {Array.from({ length: 8 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden p-4 space-y-4"
-                >
-                  <Skeleton className="h-44 w-full rounded-xl bg-slate-100" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-3 w-24 bg-slate-100" />
-                    <Skeleton className="h-4 w-full bg-slate-100" />
-                    <Skeleton className="h-3 w-4/5 bg-slate-100" />
-                  </div>
-                  <Skeleton className="h-9 w-full rounded-xl bg-slate-100" />
-                </div>
-              ))}
-            </div>
-          ) : items.length > 0 ? (
+          {items.length > 0 ? (
             <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {items.map((item) => {
                 const IconComp = getCategoryIcon(item.category);
@@ -472,10 +454,10 @@ function ExploreContent() {
                     <motion.div
                       whileHover={{ y: -4, boxShadow: "0 20px 40px -15px rgba(79,70,229,0.12)" }}
                       transition={{ ease: EASE_PREMIUM, duration: 0.2 }}
-                      className="group flex flex-col justify-between h-full rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all hover:border-indigo-300 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]"
+                      className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white overflow-hidden transition-all hover:border-indigo-300"
                     >
                       {/* Top Visual Banner */}
-                      <div className="relative h-48 overflow-hidden bg-slate-100">
+                      <div className="relative h-40 overflow-hidden">
                         {item.imageUrl ? (
                           <Image
                             src={item.imageUrl}

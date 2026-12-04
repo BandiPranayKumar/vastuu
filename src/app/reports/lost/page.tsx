@@ -310,27 +310,27 @@ export default function ReportLostPage() {
               </div>
 
               {/* Instant Radar Scan Box */}
-              <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/80 via-white to-emerald-50/40 text-slate-900 p-6 text-left max-w-lg mx-auto space-y-4 shadow-[0_12px_32px_-12px_rgba(79,70,229,0.12)]">
+              <div className="rounded-2xl border border-slate-800 bg-[#080C1A] text-white p-6 text-left max-w-lg mx-auto space-y-4 shadow-xl">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-indigo-700 font-bold">
-                    <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 text-indigo-300 font-bold">
+                    <Sparkles className="h-4 w-4 text-indigo-400" />
                     <span>Multimodal AI Radar Scan</span>
                   </span>
-                  <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold">
+                  <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 text-[10px] font-bold">
                     {successResult.confidence}% Initial Match Band
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   The BGE-M3 and OpenCLIP algorithms are comparing your report against 142 live terminal intake desks along the <strong>{formData.city || formData.state}</strong> corridor.
                 </p>
 
-                <div className="pt-3 border-t border-indigo-100/80 text-[11px] text-slate-500 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                    <ShieldCheck className="h-3.5 w-3.5" />
                     Zero-PII Cryptographic Lock Active
                   </span>
-                  <span className="font-mono text-indigo-700 font-semibold">LOSTPATH-V2</span>
+                  <span className="font-mono text-slate-400">LOSTPATH-V2</span>
                 </div>
               </div>
 
@@ -735,9 +735,8 @@ export default function ReportLostPage() {
                             <span>{sha256Preview}</span>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-500 flex items-start gap-1.5 leading-relaxed pt-0.5">
-                            <Lock className="h-3.5 w-3.5 text-indigo-600 shrink-0 mt-0.5" />
-                            <span>SHA-256 Hashing: Your raw serial number is never visible publicly. Only someone who finds the physical device and enters the matching serial will trigger an automatic ownership verification match.</span>
+                          <span className="text-[11px] text-slate-500 block leading-relaxed">
+                            🔒 SHA-256 Hashing: Your raw serial number is never visible publicly. Only someone who finds the physical device and enters the matching serial will trigger an automatic ownership verification match.
                           </span>
                         )}
                       </div>

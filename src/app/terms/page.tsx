@@ -144,17 +144,14 @@ export default function TermsPage() {
           </FadeIn>
         </div>
 
-        {/* Luminous Closing Banner */}
+        {/* High Contrast Closing Banner */}
         <FadeIn>
-          <div className="rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-slate-50 border border-indigo-200/70 text-slate-950 p-8 sm:p-12 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="rounded-3xl bg-[#090D1A] border border-slate-800 text-white p-8 sm:p-12 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100/80 px-3 py-1 text-[11px] font-bold text-indigo-700">
-                Privacy Architecture
-              </span>
-              <h3 className="text-xl font-extrabold tracking-tight text-slate-950">
+              <h3 className="text-xl font-extrabold tracking-tight">
                 Review Our Zero-PII Privacy Policy
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
                 Learn how we mathematically sanitize personal information and enforce double-blind verification across India.
               </p>
             </div>
@@ -162,7 +159,7 @@ export default function TermsPage() {
             <Link href="/privacy">
               <button
                 type="button"
-                className="rounded-full bg-slate-950 text-white hover:bg-indigo-600 px-6 py-3 text-xs font-bold tracking-wide shadow-sm hover:scale-[1.02] active:scale-95 transition-all shrink-0"
+                className="rounded-full bg-white text-slate-950 hover:bg-slate-100 px-6 py-3 text-xs font-bold tracking-wide shadow-md hover:scale-105 active:scale-95 transition-all shrink-0"
               >
                 Read Privacy Policy →
               </button>

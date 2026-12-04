@@ -371,49 +371,48 @@ export default function ProfilePage() {
               {SHOWCASE_MATCH_PAIRS.map((pair) => (
                 <div
                   key={pair.candidateId}
-                  className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 space-y-5 shadow-[0_8px_30px_-10px_rgba(15,23,42,0.06)] hover:border-indigo-200 transition-colors"
+                  className="rounded-3xl border border-slate-800 bg-[#090D1A] text-white p-6 sm:p-7 space-y-5 shadow-lg"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-3 py-1 text-xs font-semibold text-indigo-700">
-                      <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 px-3 py-1 text-xs font-semibold text-indigo-300">
+                      <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
                       Multimodal Match Alert
                     </span>
-                    <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-0.5 text-xs font-bold">
+                    <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-0.5 text-xs font-black">
                       {pair.overallScore}% Match Confidence
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-2xl border border-rose-200/70 bg-rose-50/50 p-4 space-y-1">
-                      <span className="text-[10px] font-mono text-rose-700 font-bold uppercase tracking-wider">
+                    <div className="rounded-xl border border-slate-700/80 bg-slate-900/80 p-4 space-y-1">
+                      <span className="text-[10px] font-mono text-rose-400 font-bold uppercase">
                         Lost Item
                       </span>
-                      <p className="text-sm font-bold text-slate-950">{pair.lostReport.title}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm font-bold text-white">{pair.lostReport.title}</p>
+                      <p className="text-xs text-slate-400">
                         {pair.lostReport.city} · {pair.lostReport.approxLocation}
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/50 p-4 space-y-1">
-                      <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider">
+                    <div className="rounded-xl border border-slate-700/80 bg-slate-900/80 p-4 space-y-1">
+                      <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase">
                         Found Candidate in Custody
                       </span>
-                      <p className="text-sm font-bold text-slate-950">{pair.foundReport.title}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm font-bold text-white">{pair.foundReport.title}</p>
+                      <p className="text-xs text-slate-400">
                         {pair.foundReport.city} · {pair.foundReport.approxLocation}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-slate-100 gap-3 text-xs text-slate-500">
-                    <span className="text-[11px] text-slate-500 inline-flex items-center gap-1.5">
-                      <Lock className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                  <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between border-t border-slate-800 gap-3 text-xs text-slate-400">
+                    <span className="text-[11px] text-slate-400 italic">
                       Zero-PII verification requires double-blind proof of ownership.
                     </span>
                     <Link href="/matches">
                       <button
                         type="button"
-                        className="rounded-full bg-slate-950 hover:bg-black text-white font-semibold px-4 py-2 text-xs transition-all hover:scale-[1.02] shadow-sm"
+                        className="rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 text-xs transition-all hover:scale-[1.02] shadow-sm"
                       >
                         Verify Candidate Challenge →
                       </button>
@@ -510,11 +509,8 @@ export default function ProfilePage() {
               </div>
 
               {isInstitutional(userRole) && (
-                <div className="mt-4 rounded-xl bg-indigo-50 border border-indigo-200/70 p-4 text-xs text-indigo-900 flex items-start gap-2.5">
-                  <Building2 className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>FINDNET Institutional Custody Granted:</strong> You hold authorization to register custody handovers, inspect double-blind claim proofs, and issue verified collection tokens.
-                  </span>
+                <div className="mt-4 rounded-xl bg-indigo-50 border border-indigo-200/70 p-4 text-xs text-indigo-900">
+                  🏛️ <strong>FINDNET Institutional Custody Granted:</strong> You hold authorization to register custody handovers, inspect double-blind claim proofs, and issue verified collection tokens.
                 </div>
               )}
             </div>
